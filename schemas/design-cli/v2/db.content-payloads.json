@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.content-payloads.json",
+  "title": "ccmlens-design db.content-payloads",
+  "description": "Which tables carry CONTENT payloads and how many decode.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ContentPayloadInventory",
+      "description": "The command payload. Which tables carry CONTENT payloads and how many decode."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.content-payloads"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ContentPayloadInventory": {
+      "title": "ContentPayloadInventory",
+      "type": "object",
+      "properties": {
+        "driver": {
+          "type": "string"
+        },
+        "tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentPayloadProfile"
+          }
+        }
+      },
+      "required": [
+        "driver",
+        "tables"
+      ]
+    },
+    "exstream.ContentPayloadProfile": {
+      "title": "ContentPayloadProfile",
+      "type": "object",
+      "properties": {
+        "content_rows": {
+          "type": "integer"
+        },
+        "empty_content_rows": {
+          "type": "integer"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "max_bytes": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        },
+        "total_bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "content_rows",
+        "exists",
+        "rows",
+        "table"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

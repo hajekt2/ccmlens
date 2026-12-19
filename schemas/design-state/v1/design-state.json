@@ -1,0 +1,1026 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-state/v1/design-state.json",
+  "title": "Exstream design state",
+  "description": "One Exstream design as a comparable state, emitted by both CLIs in the same shape so a repository and a compiled package can be diffed against each other. Objects are paired by oi, which is the same number on both sides: a package catalog row's local id is the database OI it was built from.\n\nAbsence is declared, not inferred. The availability list names the contract paths this document could not fill, as not-in-source when the source type cannot carry the field, not-decoded when it carries it and this build does not read it yet, and not-stated when this build read it and this particular row never stated it. All three mean not-comparable; a path the document does not name is comparable, and no value there is a real emptiness. A second list, object_type_availability, names the object classes a source cannot carry at all, so an object of one of those classes in the other document of a comparison is outside that source's boundary rather than an object it holds alone.\n\nEvery collection has one documented order, so the same state rendered twice is byte-identical. Versions are integer hundredths: 100 is design version 1.00.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/design-state-contract.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "availability": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/designstate.FieldAvailability"
+      }
+    },
+    "coverage": {
+      "description": "Which structural projections this document populates. An unclaimed collection is empty because it was not produced, not because the design has none.",
+      "type": "string",
+      "enum": [
+        "hierarchy",
+        "inventory",
+        "hierarchy-and-inventory"
+      ]
+    },
+    "depth": {
+      "description": "The depth this document was produced at. Code bodies and wording exist in detailed only.",
+      "type": "string",
+      "enum": [
+        "standard",
+        "detailed"
+      ]
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "design_state"
+    },
+    "nodes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/designstate.Node"
+      }
+    },
+    "object_type_availability": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/designstate.ObjectTypeAvailability"
+      }
+    },
+    "objects": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/designstate.Object"
+      }
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 1
+    },
+    "scope": {
+      "$ref": "#/$defs/designstate.DocumentScope",
+      "description": "Absent when the document describes the subject's whole design. Present when it was restricted to the named documents: their node subtrees, the wording those subtrees own, and the objects those nodes and their wording reference. In a scoped document an absent object or node is outside the scope rather than absent from the design, and two documents may be compared only when both are unscoped or both name the same documents."
+    },
+    "source": {
+      "$ref": "#/$defs/designstate.Source"
+    },
+    "subject": {
+      "$ref": "#/$defs/designstate.Identity"
+    },
+    "tool_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "coverage",
+    "depth",
+    "kind",
+    "nodes",
+    "objects",
+    "schema_version",
+    "source",
+    "subject",
+    "tool_version"
+  ],
+  "$defs": {
+    "designstate.CMYK": {
+      "title": "CMYK",
+      "type": "object",
+      "properties": {
+        "black": {
+          "type": "integer"
+        },
+        "cyan": {
+          "type": "integer"
+        },
+        "magenta": {
+          "type": "integer"
+        },
+        "yellow": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "black",
+        "cyan",
+        "magenta",
+        "yellow"
+      ]
+    },
+    "designstate.Code": {
+      "title": "Code",
+      "type": "object",
+      "properties": {
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "origin": {
+          "description": "Whether the body is the source the author wrote or a reconstruction from the compiled form. Two bodies of different origin may differ without differing in meaning.",
+          "type": "string",
+          "enum": [
+            "stored_source",
+            "reconstructed"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "text"
+      ]
+    },
+    "designstate.Color": {
+      "title": "Color",
+      "type": "object",
+      "properties": {
+        "cmyk": {
+          "$ref": "#/$defs/designstate.CMYK"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "named_color": {
+          "$ref": "#/$defs/designstate.Ref"
+        },
+        "rgb": {
+          "$ref": "#/$defs/designstate.RGB"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "designstate.Containment": {
+      "title": "Containment",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer"
+        },
+        "ref": {
+          "$ref": "#/$defs/designstate.Ref"
+        }
+      },
+      "required": [
+        "order",
+        "ref"
+      ]
+    },
+    "designstate.DataFile": {
+      "title": "DataFile",
+      "type": "object",
+      "properties": {
+        "datamap_path": {
+          "type": "string"
+        },
+        "datasource": {
+          "type": "string"
+        },
+        "delimiter": {
+          "type": "string"
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "file_type": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.DataFileMapping"
+          }
+        },
+        "root_path": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.DataFileMapping": {
+      "title": "DataFileMapping",
+      "type": "object",
+      "properties": {
+        "begin": {
+          "type": "integer"
+        },
+        "layout": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "variable": {
+          "$ref": "#/$defs/designstate.Ref"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "designstate.DocumentScope": {
+      "title": "DocumentScope",
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/designstate.Ref"
+          }
+        }
+      },
+      "required": [
+        "documents"
+      ]
+    },
+    "designstate.FieldAvailability": {
+      "title": "FieldAvailability",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "state": {
+          "description": "Why the declared path could not be filled at full fidelity. not-in-source, not-decoded and not-stated all mean not-comparable: the source type cannot carry the field, the source carries it and this build does not read it yet, and this particular row never stated it. available exists to narrow a broader declaration. partial means the value is reported at the reduced fidelity the declaration names and still compares.",
+          "type": "string",
+          "enum": [
+            "available",
+            "partial",
+            "not-in-source",
+            "not-decoded",
+            "not-stated"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "state"
+      ]
+    },
+    "designstate.Font": {
+      "title": "Font",
+      "type": "object",
+      "properties": {
+        "decoration": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "point_size_pt": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/designstate.Ref"
+        },
+        "style": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref"
+      ]
+    },
+    "designstate.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "support"
+      ]
+    },
+    "designstate.Identity": {
+      "title": "Identity",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "object_type"
+      ]
+    },
+    "designstate.Node": {
+      "title": "Node",
+      "type": "object",
+      "properties": {
+        "availability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.FieldAvailability"
+          }
+        },
+        "identity": {
+          "$ref": "#/$defs/designstate.Identity"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "path": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/designstate.PathElement"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.Property"
+          }
+        },
+        "seq": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "identity",
+        "order",
+        "path"
+      ]
+    },
+    "designstate.Object": {
+      "title": "Object",
+      "type": "object",
+      "properties": {
+        "availability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.FieldAvailability"
+          }
+        },
+        "code": {
+          "$ref": "#/$defs/designstate.Code"
+        },
+        "composed_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.TextBox"
+          }
+        },
+        "contains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.Containment"
+          }
+        },
+        "data_file": {
+          "$ref": "#/$defs/designstate.DataFile"
+        },
+        "identity": {
+          "$ref": "#/$defs/designstate.Identity"
+        },
+        "last_edit": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "#/$defs/designstate.Ref"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.Property"
+          }
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.TextBox"
+          }
+        },
+        "variable_settings": {
+          "$ref": "#/$defs/designstate.VariableSettings"
+        }
+      },
+      "required": [
+        "identity"
+      ]
+    },
+    "designstate.ObjectTypeAvailability": {
+      "title": "ObjectTypeAvailability",
+      "type": "object",
+      "properties": {
+        "object_type": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "state": {
+          "description": "Which object class this document's source declares it cannot carry at all. An object of a declared class in the other document of a comparison is outside this source's boundary rather than an object this document holds alone.",
+          "type": "string",
+          "enum": [
+            "available",
+            "partial",
+            "not-in-source",
+            "not-decoded",
+            "not-stated"
+          ]
+        }
+      },
+      "required": [
+        "object_type",
+        "state"
+      ]
+    },
+    "designstate.PackageBuild": {
+      "title": "PackageBuild",
+      "type": "object",
+      "properties": {
+        "as_of_date": {
+          "type": "string"
+        },
+        "created_by": {
+          "type": "string"
+        },
+        "creation_date": {
+          "type": "string"
+        },
+        "object_version": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.ParagraphBlock": {
+      "title": "ParagraphBlock",
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string"
+        },
+        "end_indent": {
+          "type": "integer"
+        },
+        "line_height": {
+          "type": "integer"
+        },
+        "line_spacing": {
+          "type": "string"
+        },
+        "list_type": {
+          "type": "string"
+        },
+        "numbering": {
+          "$ref": "#/$defs/designstate.ParagraphNumbering"
+        },
+        "space_after": {
+          "type": "integer"
+        },
+        "space_before": {
+          "type": "integer"
+        },
+        "space_between": {
+          "type": "integer"
+        },
+        "start_indent": {
+          "type": "integer"
+        },
+        "text_indent": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "align",
+        "end_indent",
+        "line_height",
+        "line_spacing",
+        "list_type",
+        "space_after",
+        "space_before",
+        "space_between",
+        "start_indent",
+        "text_indent",
+        "unit"
+      ]
+    },
+    "designstate.ParagraphNumbering": {
+      "title": "ParagraphNumbering",
+      "type": "object",
+      "properties": {
+        "count_mode": {
+          "type": "string"
+        },
+        "counter": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "counter",
+        "level",
+        "value"
+      ]
+    },
+    "designstate.PathElement": {
+      "title": "PathElement",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "object_type"
+      ]
+    },
+    "designstate.Property": {
+      "title": "Property",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "designstate.RGB": {
+      "title": "RGB",
+      "type": "object",
+      "properties": {
+        "blue": {
+          "type": "integer"
+        },
+        "green": {
+          "type": "integer"
+        },
+        "red": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blue",
+        "green",
+        "red"
+      ]
+    },
+    "designstate.Ref": {
+      "title": "Ref",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        }
+      }
+    },
+    "designstate.Source": {
+      "title": "Source",
+      "type": "object",
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/designstate.PackageBuild"
+        },
+        "dialect": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "format_generation": {
+          "$ref": "#/$defs/designstate.FormatGeneration"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "type": {
+          "description": "Which input this document was read from. A repository document carries profile, mode, and dialect; a package document carries file, sha256, and format_generation.",
+          "type": "string",
+          "enum": [
+            "repository",
+            "package"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "designstate.TextBox": {
+      "title": "TextBox",
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.ParagraphBlock"
+          }
+        },
+        "order": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.TextRun"
+          }
+        }
+      },
+      "required": [
+        "order"
+      ]
+    },
+    "designstate.TextRun": {
+      "title": "TextRun",
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/designstate.Color"
+        },
+        "font": {
+          "$ref": "#/$defs/designstate.Font"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "variable": {
+          "$ref": "#/$defs/designstate.Ref"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "designstate.VariableCalculationSettings": {
+      "title": "VariableCalculationSettings",
+      "type": "object",
+      "properties": {
+        "compute_name": {
+          "type": "string"
+        },
+        "compute_time": {
+          "type": "string"
+        },
+        "is_formula": {
+          "type": "string"
+        },
+        "late_compose": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "no_break": {
+          "type": "string"
+        },
+        "post_sort": {
+          "type": "string"
+        },
+        "trace_level": {
+          "type": "string"
+        },
+        "uses_checksum_system_variables": {
+          "type": "string"
+        },
+        "watch_level": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariableDefaultValue": {
+      "title": "VariableDefaultValue",
+      "type": "object",
+      "properties": {
+        "language_oi": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "language_oi",
+        "sequence",
+        "value"
+      ]
+    },
+    "designstate.VariableFormatSettings": {
+      "title": "VariableFormatSettings",
+      "type": "object",
+      "properties": {
+        "convert_yen": {
+          "type": "string"
+        },
+        "currency_after_negative": {
+          "type": "string"
+        },
+        "currency_after_number": {
+          "type": "string"
+        },
+        "currency_in_parentheses": {
+          "type": "string"
+        },
+        "currency_symbol": {
+          "type": "string"
+        },
+        "decimal_symbol": {
+          "type": "string"
+        },
+        "digits": {
+          "type": "integer"
+        },
+        "format_string": {
+          "type": "string"
+        },
+        "format_type": {
+          "type": "string"
+        },
+        "leading_zero": {
+          "type": "string"
+        },
+        "negative_format": {
+          "type": "string"
+        },
+        "thousands_symbol": {
+          "type": "string"
+        },
+        "use_legacy_behavior": {
+          "type": "string"
+        },
+        "use_locale_symbol": {
+          "type": "string"
+        },
+        "zero_format": {
+          "type": "string"
+        },
+        "zero_string": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariableInteractiveSettings": {
+      "title": "VariableInteractiveSettings",
+      "type": "object",
+      "properties": {
+        "custom_options": {
+          "type": "integer"
+        },
+        "default_entry_mask": {
+          "type": "string"
+        },
+        "exclude_data_sheet": {
+          "type": "string"
+        },
+        "interview": {
+          "type": "string"
+        },
+        "live_caption": {
+          "type": "string"
+        },
+        "live_selection": {
+          "type": "string"
+        },
+        "max_selections_allowed": {
+          "type": "integer"
+        },
+        "min_selections_allowed": {
+          "type": "integer"
+        }
+      }
+    },
+    "designstate.VariableLookupSettings": {
+      "title": "VariableLookupSettings",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "auto_lookup": {
+          "type": "string"
+        },
+        "sorted": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariablePlaceholderSettings": {
+      "title": "VariablePlaceholderSettings",
+      "type": "object",
+      "properties": {
+        "dont_convert_html": {
+          "type": "string"
+        },
+        "import_has_vars": {
+          "type": "string"
+        },
+        "import_keep": {
+          "type": "integer"
+        },
+        "import_type": {
+          "type": "string"
+        },
+        "import_unique": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariablePrivacySettings": {
+      "title": "VariablePrivacySettings",
+      "type": "object",
+      "properties": {
+        "mask_all": {
+          "type": "string"
+        },
+        "mask_char": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariableSettings": {
+      "title": "VariableSettings",
+      "type": "object",
+      "properties": {
+        "calculation": {
+          "$ref": "#/$defs/designstate.VariableCalculationSettings"
+        },
+        "defaults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.VariableDefaultValue"
+          }
+        },
+        "format": {
+          "$ref": "#/$defs/designstate.VariableFormatSettings"
+        },
+        "interactive": {
+          "$ref": "#/$defs/designstate.VariableInteractiveSettings"
+        },
+        "lookup": {
+          "$ref": "#/$defs/designstate.VariableLookupSettings"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/designstate.VariablePlaceholderSettings"
+        },
+        "privacy": {
+          "$ref": "#/$defs/designstate.VariablePrivacySettings"
+        },
+        "type": {
+          "$ref": "#/$defs/designstate.VariableTypeSettings"
+        },
+        "validation": {
+          "$ref": "#/$defs/designstate.VariableValidationSettings"
+        }
+      }
+    },
+    "designstate.VariableTypeSettings": {
+      "title": "VariableTypeSettings",
+      "type": "object",
+      "properties": {
+        "array_max": {
+          "type": "integer"
+        },
+        "array_reset": {
+          "type": "string"
+        },
+        "array_type": {
+          "type": "string"
+        },
+        "can_set_system_variable": {
+          "type": "string"
+        },
+        "data_type": {
+          "type": "string"
+        },
+        "is_cas_resource": {
+          "type": "string"
+        },
+        "language_dependent": {
+          "type": "string"
+        },
+        "multi_valued": {
+          "type": "string"
+        },
+        "reset_name": {
+          "type": "string"
+        },
+        "show_to_users": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.VariableValidationSettings": {
+      "title": "VariableValidationSettings",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/designstate.Ref"
+        },
+        "type": {
+          "type": "string"
+        },
+        "validate_1": {
+          "type": "string"
+        },
+        "validate_2": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

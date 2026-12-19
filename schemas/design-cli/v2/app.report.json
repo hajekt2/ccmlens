@@ -1,0 +1,1246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/app.report.json",
+  "title": "ccmlens-design app.report",
+  "description": "A whole application snapshot, the input a diff compares.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ApplicationSnapshot",
+      "description": "The command payload. A whole application snapshot, the input a diff compares."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "app.report"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ApplicationProperties": {
+      "title": "ApplicationProperties",
+      "type": "object",
+      "properties": {
+        "allow_must_go": {
+          "type": "string"
+        },
+        "allow_must_go_label": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "banner_counting": {
+          "type": "string"
+        },
+        "banner_counting_label": {
+          "type": "string"
+        },
+        "body_bold": {
+          "type": "string"
+        },
+        "body_italic": {
+          "type": "string"
+        },
+        "body_size": {
+          "type": "string"
+        },
+        "break_type": {
+          "type": "string"
+        },
+        "break_type_label": {
+          "type": "string"
+        },
+        "bsig_history": {
+          "type": "string"
+        },
+        "bsig_history_label": {
+          "type": "string"
+        },
+        "bsig_on_menu": {
+          "type": "string"
+        },
+        "bsig_on_menu_label": {
+          "type": "string"
+        },
+        "campaign_ascending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "campaign_sorts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cas_template_id": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "default_form_field_oi": {
+          "type": "string"
+        },
+        "default_publish_file": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "document_footnotes": {
+          "type": "string"
+        },
+        "document_footnotes_label": {
+          "type": "string"
+        },
+        "document_source": {
+          "type": "string"
+        },
+        "document_source_label": {
+          "type": "string"
+        },
+        "duplicate_footnotes": {
+          "type": "string"
+        },
+        "duplicate_footnotes_label": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "edit_count": {
+          "type": "string"
+        },
+        "edit_created_by": {
+          "type": "string"
+        },
+        "edit_edited_by": {
+          "type": "string"
+        },
+        "einsert_vars": {
+          "type": "string"
+        },
+        "einsert_vars_label": {
+          "type": "string"
+        },
+        "end_tags_revert": {
+          "type": "string"
+        },
+        "end_tags_revert_label": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "footnote_font_name": {
+          "type": "string"
+        },
+        "id_bold": {
+          "type": "string"
+        },
+        "id_italic": {
+          "type": "string"
+        },
+        "id_size": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "last_publish_profile_oi": {
+          "type": "string"
+        },
+        "last_published": {
+          "type": "string"
+        },
+        "ld_packaging": {
+          "type": "string"
+        },
+        "ld_packaging_label": {
+          "type": "string"
+        },
+        "live_iv_document_oi": {
+          "type": "string"
+        },
+        "locale_name": {
+          "type": "string"
+        },
+        "locale_oi": {
+          "type": "string"
+        },
+        "max_added_pages": {
+          "type": "string"
+        },
+        "max_pages": {
+          "type": "string"
+        },
+        "max_weight_amount": {
+          "type": "string"
+        },
+        "max_weight_unit": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "package_all_chars": {
+          "type": "string"
+        },
+        "package_all_chars_label": {
+          "type": "string"
+        },
+        "page_count_method": {
+          "type": "string"
+        },
+        "page_count_method_label": {
+          "type": "string"
+        },
+        "published_by": {
+          "type": "string"
+        },
+        "published_by_oi": {
+          "type": "string"
+        },
+        "quickfix_status": {
+          "type": "string"
+        },
+        "quickfix_status_label": {
+          "type": "string"
+        },
+        "quickfix_version": {
+          "type": "string"
+        },
+        "ref_bold": {
+          "type": "string"
+        },
+        "ref_italic": {
+          "type": "string"
+        },
+        "ref_size": {
+          "type": "string"
+        },
+        "resource_pack_oi": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "submitted": {
+          "type": "string"
+        },
+        "submitted_by": {
+          "type": "string"
+        },
+        "tagged_text_oi": {
+          "type": "string"
+        },
+        "target_flow": {
+          "type": "string"
+        },
+        "target_flow_label": {
+          "type": "string"
+        },
+        "tc_preview_pointer": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "tc_preview_pointer_name": {
+          "type": "string"
+        },
+        "tc_preview_pointer_oi": {
+          "type": "string"
+        },
+        "use_first_queue": {
+          "type": "string"
+        },
+        "use_first_queue_label": {
+          "type": "string"
+        },
+        "variable_ois": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "integer"
+        },
+        "version_description": {
+          "type": "string"
+        },
+        "weight_breaks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight_units": {
+          "type": "string"
+        },
+        "weight_units_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_version",
+        "name",
+        "oi",
+        "status",
+        "status_label",
+        "version"
+      ]
+    },
+    "exstream.ApplicationSnapshot": {
+      "title": "ApplicationSnapshot",
+      "type": "object",
+      "properties": {
+        "accounting": {
+          "$ref": "#/$defs/exstream.ContentPayloadAccounting"
+        },
+        "accounting_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeIssue"
+          }
+        },
+        "application": {
+          "$ref": "#/$defs/exstream.ApplicationProperties"
+        },
+        "composed_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationSnapshotComposedText"
+          }
+        },
+        "inventories": {
+          "$ref": "#/$defs/exstream.ApplicationSnapshotInventories"
+        },
+        "lifecycle_findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mode": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationSnapshotNode"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotProperty"
+          }
+        },
+        "text_items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTextItem"
+          }
+        }
+      },
+      "required": [
+        "accounting",
+        "application",
+        "inventories",
+        "mode",
+        "nodes",
+        "text_items"
+      ]
+    },
+    "exstream.ApplicationSnapshotComposedText": {
+      "title": "ApplicationSnapshotComposedText",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "order_reason": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "#/$defs/exstream.ContentTextLocation"
+        }
+      },
+      "required": [
+        "owner"
+      ]
+    },
+    "exstream.ApplicationSnapshotInventories": {
+      "title": "ApplicationSnapshotInventories",
+      "type": "object",
+      "properties": {
+        "functions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotInventoryItem"
+          }
+        },
+        "resources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotInventoryItem"
+          }
+        },
+        "rules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotInventoryItem"
+          }
+        },
+        "variables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotInventoryItem"
+          }
+        }
+      },
+      "required": [
+        "functions",
+        "resources",
+        "rules",
+        "variables"
+      ]
+    },
+    "exstream.ApplicationSnapshotNode": {
+      "title": "ApplicationSnapshotNode",
+      "type": "object",
+      "properties": {
+        "accounting": {
+          "$ref": "#/$defs/exstream.ContentPayloadAccounting"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "path": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotPathElement"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.SnapshotProperty"
+          }
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accounting",
+        "kind",
+        "name",
+        "order",
+        "path"
+      ]
+    },
+    "exstream.ContentDecodeIssue": {
+      "title": "ContentDecodeIssue",
+      "type": "object",
+      "properties": {
+        "cell_kind": {
+          "type": "string"
+        },
+        "component_seq": {
+          "type": "integer"
+        },
+        "component_type": {
+          "type": "integer"
+        },
+        "language_oi": {
+          "type": "integer"
+        },
+        "location": {
+          "$ref": "#/$defs/exstream.ContentTextLocation"
+        },
+        "owner_oi": {
+          "type": "integer"
+        },
+        "owner_table": {
+          "type": "string"
+        },
+        "owner_tn": {
+          "type": "integer"
+        },
+        "owner_version": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rejection_reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_seq",
+        "component_type",
+        "language_oi",
+        "location",
+        "owner_oi",
+        "owner_table",
+        "owner_tn",
+        "owner_version",
+        "reason",
+        "rejection_reason",
+        "status"
+      ]
+    },
+    "exstream.ContentLiteralLocator": {
+      "title": "ContentLiteralLocator",
+      "type": "object",
+      "properties": {
+        "block_occurrence": {
+          "type": "integer"
+        },
+        "literal_run": {
+          "type": "integer"
+        },
+        "start_unit": {
+          "type": "integer"
+        },
+        "text_occurrence": {
+          "type": "integer"
+        },
+        "unit_length": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "block_occurrence",
+        "literal_run",
+        "start_unit",
+        "text_occurrence",
+        "unit_length"
+      ]
+    },
+    "exstream.ContentObjectLocation": {
+      "title": "ContentObjectLocation",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "oi",
+        "seq",
+        "version"
+      ]
+    },
+    "exstream.ContentPayloadAccounting": {
+      "title": "ContentPayloadAccounting",
+      "type": "object",
+      "properties": {
+        "decoded": {
+          "type": "integer"
+        },
+        "decoded_no_text": {
+          "type": "integer"
+        },
+        "partial": {
+          "type": "integer"
+        },
+        "payload_rows": {
+          "type": "integer"
+        },
+        "unknown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "decoded",
+        "decoded_no_text",
+        "partial",
+        "payload_rows",
+        "unknown"
+      ]
+    },
+    "exstream.ContentTextFragment": {
+      "title": "ContentTextFragment",
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "$ref": "#/$defs/exstream.Reported---github.com.hajekt2.ccmlens.internal.exstream.DecodedContentTextBlock-"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "member_index": {
+          "type": "integer"
+        },
+        "ordinal": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.DecodedContentTextRun"
+          }
+        },
+        "table_column": {
+          "type": "integer"
+        },
+        "table_row": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_occurrence": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "ordinal",
+        "text"
+      ]
+    },
+    "exstream.ContentTextItem": {
+      "title": "ContentTextItem",
+      "type": "object",
+      "properties": {
+        "component_seq": {
+          "type": "integer"
+        },
+        "component_type": {
+          "type": "integer"
+        },
+        "decode_status": {
+          "type": "string"
+        },
+        "fragment": {
+          "$ref": "#/$defs/exstream.ContentTextFragment"
+        },
+        "language_oi": {
+          "type": "integer"
+        },
+        "literal_locator": {
+          "$ref": "#/$defs/exstream.ContentLiteralLocator"
+        },
+        "location": {
+          "$ref": "#/$defs/exstream.ContentTextLocation"
+        },
+        "match_end": {
+          "type": "integer"
+        },
+        "match_run_index": {
+          "type": "integer"
+        },
+        "match_run_kind": {
+          "type": "string"
+        },
+        "match_start": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "unreached": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component_seq",
+        "component_type",
+        "decode_status",
+        "fragment",
+        "language_oi",
+        "location",
+        "order"
+      ]
+    },
+    "exstream.ContentTextLocation": {
+      "title": "ContentTextLocation",
+      "type": "object",
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "document": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "function": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "library_components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentObjectLocation"
+          }
+        },
+        "message": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "owner_kind": {
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "paragraph": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentObjectLocation"
+          }
+        }
+      },
+      "required": [
+        "application",
+        "owner_kind"
+      ]
+    },
+    "exstream.DecodedContentCMYK": {
+      "title": "DecodedContentCMYK",
+      "type": "object",
+      "properties": {
+        "black": {
+          "type": "integer"
+        },
+        "cyan": {
+          "type": "integer"
+        },
+        "magenta": {
+          "type": "integer"
+        },
+        "yellow": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "black",
+        "cyan",
+        "magenta",
+        "yellow"
+      ]
+    },
+    "exstream.DecodedContentColor": {
+      "title": "DecodedContentColor",
+      "type": "object",
+      "properties": {
+        "cmyk": {
+          "$ref": "#/$defs/exstream.DecodedContentCMYK"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "named_color_oi": {
+          "type": "integer"
+        },
+        "rgb": {
+          "$ref": "#/$defs/exstream.DecodedContentRGB"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "exstream.DecodedContentFont": {
+      "title": "DecodedContentFont",
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string"
+        },
+        "font_style": {
+          "type": "string"
+        },
+        "font_weight": {
+          "type": "integer"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "point_size_pt": {
+          "type": "string"
+        },
+        "text_decoration": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "font_style",
+        "font_weight",
+        "oi",
+        "point_size_pt",
+        "text_decoration"
+      ]
+    },
+    "exstream.DecodedContentRGB": {
+      "title": "DecodedContentRGB",
+      "type": "object",
+      "properties": {
+        "blue": {
+          "type": "integer"
+        },
+        "green": {
+          "type": "integer"
+        },
+        "red": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blue",
+        "green",
+        "red"
+      ]
+    },
+    "exstream.DecodedContentTextBlock": {
+      "title": "DecodedContentTextBlock",
+      "type": "object",
+      "properties": {
+        "first_run_index": {
+          "type": "integer"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "last_run_index": {
+          "type": "integer"
+        },
+        "layout": {
+          "$ref": "#/$defs/exstream.DecodedContentTextBlockLayout"
+        },
+        "usage_rule_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_run_index",
+        "index",
+        "last_run_index"
+      ]
+    },
+    "exstream.DecodedContentTextBlockLayout": {
+      "title": "DecodedContentTextBlockLayout",
+      "type": "object",
+      "properties": {
+        "bullet_font_index": {
+          "type": "integer"
+        },
+        "end_indent": {
+          "type": "integer"
+        },
+        "flow_method_code": {
+          "type": "integer"
+        },
+        "keep_together": {
+          "type": "string"
+        },
+        "keep_with_next": {
+          "type": "string"
+        },
+        "line_height": {
+          "type": "integer"
+        },
+        "line_spacing": {
+          "type": "string"
+        },
+        "list_type": {
+          "type": "string"
+        },
+        "list_type_code": {
+          "type": "integer"
+        },
+        "number_color": {
+          "type": "integer"
+        },
+        "number_count_mode": {
+          "type": "string"
+        },
+        "number_count_mode_code": {
+          "type": "integer"
+        },
+        "number_counter": {
+          "type": "integer"
+        },
+        "number_indent": {
+          "type": "integer"
+        },
+        "number_level": {
+          "type": "integer"
+        },
+        "number_string": {
+          "type": "string"
+        },
+        "number_type": {
+          "type": "string"
+        },
+        "number_type_code": {
+          "type": "integer"
+        },
+        "number_value": {
+          "type": "integer"
+        },
+        "space_after": {
+          "type": "integer"
+        },
+        "space_before": {
+          "type": "integer"
+        },
+        "space_between": {
+          "type": "integer"
+        },
+        "start_indent": {
+          "type": "integer"
+        },
+        "style_oi": {
+          "type": "integer"
+        },
+        "text_align": {
+          "type": "string"
+        },
+        "text_indent": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "end_indent",
+        "keep_together",
+        "keep_with_next",
+        "line_height",
+        "line_spacing",
+        "space_after",
+        "space_before",
+        "space_between",
+        "start_indent",
+        "text_align",
+        "text_indent",
+        "unit"
+      ]
+    },
+    "exstream.DecodedContentTextRun": {
+      "title": "DecodedContentTextRun",
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/exstream.DecodedContentColor"
+        },
+        "decoration": {
+          "type": "string"
+        },
+        "font": {
+          "$ref": "#/$defs/exstream.DecodedContentFont"
+        },
+        "font_oi": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "stored_text": {
+          "type": "string"
+        },
+        "variable_name": {
+          "type": "string"
+        },
+        "variable_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "stored_text"
+      ]
+    },
+    "exstream.ObjectRef": {
+      "title": "ObjectRef",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "oi",
+        "role"
+      ]
+    },
+    "exstream.Reported---github.com.hajekt2.ccmlens.internal.exstream.DecodedContentTextBlock-": {
+      "title": "Reported[[]github.com/hajekt2/ccmlens/internal/exstream.DecodedContentTextBlock]",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.DecodedContentTextBlock"
+          }
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "exstream.SnapshotInventoryItem": {
+      "title": "SnapshotInventoryItem",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "calculation": {
+          "$ref": "#/$defs/exstream.SnapshotVariableCalculation"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "oi"
+      ]
+    },
+    "exstream.SnapshotPathElement": {
+      "title": "SnapshotPathElement",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ]
+    },
+    "exstream.SnapshotProperty": {
+      "title": "SnapshotProperty",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "exstream.SnapshotVariableCalculation": {
+      "title": "SnapshotVariableCalculation",
+      "type": "object",
+      "properties": {
+        "compute_time": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "post_sort": {
+          "type": "string"
+        }
+      }
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

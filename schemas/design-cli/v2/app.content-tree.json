@@ -1,0 +1,3256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/app.content-tree.json",
+  "title": "ccmlens-design app.content-tree",
+  "description": "An application's decoded content hierarchy, bounded by --max-depth.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ApplicationContentTree",
+      "description": "The command payload. An application's decoded content hierarchy, bounded by --max-depth."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "app.content-tree"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ApplicationBarcodePrefix": {
+      "title": "ApplicationBarcodePrefix",
+      "type": "object",
+      "properties": {
+        "container_label": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "output_device": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "is_default",
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationContentTree": {
+      "title": "ApplicationContentTree",
+      "type": "object",
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/exstream.ApplicationProperties"
+        },
+        "application_variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationVariable"
+          }
+        },
+        "barcode_prefixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationBarcodePrefix"
+          }
+        },
+        "campaigns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "data_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "documents": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTreeDocument"
+          }
+        },
+        "included_applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "included_by_applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationRef"
+          }
+        },
+        "lifecycle_findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_depth": {
+          "type": "integer"
+        },
+        "metadata_variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "mode": {
+          "type": "string"
+        },
+        "output_queues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "paper_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "referenced_banner_pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_barcodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_bin_contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_cascading_style_sheets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_color_families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_container_labels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_data_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_design_layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_editable_properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_font_faces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_functions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_hyperlink_anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_inserters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_internal_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_languages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_library_components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_message_templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_message_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_metadata": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_named_colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_named_flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_output_devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_page_templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_paper_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_search_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_style_sheets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_styles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "referenced_variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "search_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationSearchKey"
+          }
+        },
+        "style_sheets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/exstream.ContentTreeSummary"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTreeView"
+          }
+        }
+      },
+      "required": [
+        "application",
+        "documents",
+        "max_depth",
+        "mode",
+        "summary"
+      ]
+    },
+    "exstream.ApplicationProperties": {
+      "title": "ApplicationProperties",
+      "type": "object",
+      "properties": {
+        "allow_must_go": {
+          "type": "string"
+        },
+        "allow_must_go_label": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "banner_counting": {
+          "type": "string"
+        },
+        "banner_counting_label": {
+          "type": "string"
+        },
+        "body_bold": {
+          "type": "string"
+        },
+        "body_italic": {
+          "type": "string"
+        },
+        "body_size": {
+          "type": "string"
+        },
+        "break_type": {
+          "type": "string"
+        },
+        "break_type_label": {
+          "type": "string"
+        },
+        "bsig_history": {
+          "type": "string"
+        },
+        "bsig_history_label": {
+          "type": "string"
+        },
+        "bsig_on_menu": {
+          "type": "string"
+        },
+        "bsig_on_menu_label": {
+          "type": "string"
+        },
+        "campaign_ascending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "campaign_sorts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cas_template_id": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "default_form_field_oi": {
+          "type": "string"
+        },
+        "default_publish_file": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "document_footnotes": {
+          "type": "string"
+        },
+        "document_footnotes_label": {
+          "type": "string"
+        },
+        "document_source": {
+          "type": "string"
+        },
+        "document_source_label": {
+          "type": "string"
+        },
+        "duplicate_footnotes": {
+          "type": "string"
+        },
+        "duplicate_footnotes_label": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "edit_count": {
+          "type": "string"
+        },
+        "edit_created_by": {
+          "type": "string"
+        },
+        "edit_edited_by": {
+          "type": "string"
+        },
+        "einsert_vars": {
+          "type": "string"
+        },
+        "einsert_vars_label": {
+          "type": "string"
+        },
+        "end_tags_revert": {
+          "type": "string"
+        },
+        "end_tags_revert_label": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "footnote_font_name": {
+          "type": "string"
+        },
+        "id_bold": {
+          "type": "string"
+        },
+        "id_italic": {
+          "type": "string"
+        },
+        "id_size": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "last_publish_profile_oi": {
+          "type": "string"
+        },
+        "last_published": {
+          "type": "string"
+        },
+        "ld_packaging": {
+          "type": "string"
+        },
+        "ld_packaging_label": {
+          "type": "string"
+        },
+        "live_iv_document_oi": {
+          "type": "string"
+        },
+        "locale_name": {
+          "type": "string"
+        },
+        "locale_oi": {
+          "type": "string"
+        },
+        "max_added_pages": {
+          "type": "string"
+        },
+        "max_pages": {
+          "type": "string"
+        },
+        "max_weight_amount": {
+          "type": "string"
+        },
+        "max_weight_unit": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "package_all_chars": {
+          "type": "string"
+        },
+        "package_all_chars_label": {
+          "type": "string"
+        },
+        "page_count_method": {
+          "type": "string"
+        },
+        "page_count_method_label": {
+          "type": "string"
+        },
+        "published_by": {
+          "type": "string"
+        },
+        "published_by_oi": {
+          "type": "string"
+        },
+        "quickfix_status": {
+          "type": "string"
+        },
+        "quickfix_status_label": {
+          "type": "string"
+        },
+        "quickfix_version": {
+          "type": "string"
+        },
+        "ref_bold": {
+          "type": "string"
+        },
+        "ref_italic": {
+          "type": "string"
+        },
+        "ref_size": {
+          "type": "string"
+        },
+        "resource_pack_oi": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "submitted": {
+          "type": "string"
+        },
+        "submitted_by": {
+          "type": "string"
+        },
+        "tagged_text_oi": {
+          "type": "string"
+        },
+        "target_flow": {
+          "type": "string"
+        },
+        "target_flow_label": {
+          "type": "string"
+        },
+        "tc_preview_pointer": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "tc_preview_pointer_name": {
+          "type": "string"
+        },
+        "tc_preview_pointer_oi": {
+          "type": "string"
+        },
+        "use_first_queue": {
+          "type": "string"
+        },
+        "use_first_queue_label": {
+          "type": "string"
+        },
+        "variable_ois": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "integer"
+        },
+        "version_description": {
+          "type": "string"
+        },
+        "weight_breaks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight_units": {
+          "type": "string"
+        },
+        "weight_units_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_version",
+        "name",
+        "oi",
+        "status",
+        "status_label",
+        "version"
+      ]
+    },
+    "exstream.ApplicationRef": {
+      "title": "ApplicationRef",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "oi",
+        "seq",
+        "status",
+        "version"
+      ]
+    },
+    "exstream.ApplicationSearchKey": {
+      "title": "ApplicationSearchKey",
+      "type": "object",
+      "properties": {
+        "dxf_element": {
+          "type": "string"
+        },
+        "include_banners": {
+          "type": "boolean"
+        },
+        "key_type": {
+          "type": "string"
+        },
+        "key_type_code": {
+          "type": "string"
+        },
+        "library_search_key": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "method": {
+          "type": "string"
+        },
+        "method_code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "not_create_empty": {
+          "type": "boolean"
+        },
+        "output_queue": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "pdl": {
+          "type": "string"
+        },
+        "pdl_code": {
+          "type": "string"
+        },
+        "placement": {
+          "type": "string"
+        },
+        "placement_code": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "static_value": {
+          "type": "string"
+        },
+        "timing": {
+          "type": "string"
+        },
+        "timing_code": {
+          "type": "string"
+        },
+        "variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "where_include": {
+          "type": "string"
+        },
+        "where_include_code": {
+          "type": "string"
+        },
+        "which_pages": {
+          "type": "string"
+        },
+        "which_pages_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "include_banners",
+        "not_create_empty",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationVariable": {
+      "title": "ApplicationVariable",
+      "type": "object",
+      "properties": {
+        "calculation": {
+          "type": "string"
+        },
+        "calculation_code": {
+          "type": "string"
+        },
+        "compute_time": {
+          "type": "string"
+        },
+        "compute_time_code": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "post_sort": {
+          "type": "string"
+        },
+        "post_sort_code": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationViewRef": {
+      "title": "ApplicationViewRef",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "output_name": {
+          "type": "string"
+        },
+        "output_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "target_kind": {
+          "type": "string"
+        },
+        "target_table": {
+          "type": "string"
+        },
+        "type_code": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "is_default",
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ComponentFinding": {
+      "title": "ComponentFinding",
+      "type": "object",
+      "properties": {
+        "advanced": {
+          "type": "string"
+        },
+        "advanced_code": {
+          "type": "string"
+        },
+        "default_include": {
+          "type": "string"
+        },
+        "default_include_code": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "has_rule_text": {
+          "type": "boolean"
+        },
+        "in_library": {
+          "type": "string"
+        },
+        "in_library_code": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "max_copies": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "ref_column": {
+          "type": "string"
+        },
+        "relation_length": {
+          "type": "integer"
+        },
+        "relation_offset": {
+          "type": "integer"
+        },
+        "relation_oi": {
+          "type": "integer"
+        },
+        "relation_owner_oi": {
+          "type": "integer"
+        },
+        "relation_seq": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "rule_text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "trace_level": {
+          "type": "string"
+        },
+        "trace_level_code": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "watch_level": {
+          "type": "string"
+        },
+        "watch_level_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "oi"
+      ]
+    },
+    "exstream.ComponentRef": {
+      "title": "ComponentRef",
+      "type": "object",
+      "properties": {
+        "component_kind": {
+          "type": "string"
+        },
+        "component_type": {
+          "type": "string"
+        },
+        "component_type_label": {
+          "type": "string"
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "design_layer_name": {
+          "type": "string"
+        },
+        "design_layer_oi": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "language_name": {
+          "type": "string"
+        },
+        "language_oi": {
+          "type": "string"
+        },
+        "library_component_name": {
+          "type": "string"
+        },
+        "library_component_oi": {
+          "type": "string"
+        },
+        "many_field_kind": {
+          "type": "string"
+        },
+        "many_field_name": {
+          "type": "string"
+        },
+        "many_field_oi": {
+          "type": "string"
+        },
+        "many_field_resolved": {
+          "type": "boolean"
+        },
+        "many_func_kind": {
+          "type": "string"
+        },
+        "many_func_name": {
+          "type": "string"
+        },
+        "many_func_oi": {
+          "type": "string"
+        },
+        "many_func_resolved": {
+          "type": "boolean"
+        },
+        "many_hyper_oi": {
+          "type": "string"
+        },
+        "many_irole_oi": {
+          "type": "string"
+        },
+        "many_message_name": {
+          "type": "string"
+        },
+        "many_message_oi": {
+          "type": "string"
+        },
+        "many_rule_kind": {
+          "type": "string"
+        },
+        "many_rule_name": {
+          "type": "string"
+        },
+        "many_rule_oi": {
+          "type": "string"
+        },
+        "many_rule_resolved": {
+          "type": "boolean"
+        },
+        "many_var_name": {
+          "type": "string"
+        },
+        "many_var_oi": {
+          "type": "string"
+        },
+        "many_var_target_oi": {
+          "type": "integer"
+        },
+        "named_flow_name": {
+          "type": "string"
+        },
+        "named_flow_oi": {
+          "type": "string"
+        },
+        "named_flow_resolved": {
+          "type": "boolean"
+        },
+        "owner_kind": {
+          "type": "string"
+        },
+        "owner_oi": {
+          "type": "integer"
+        },
+        "owner_tn": {
+          "type": "string"
+        },
+        "owner_version": {
+          "type": "integer"
+        },
+        "paragraph_oi": {
+          "type": "integer"
+        },
+        "paragraph_seq": {
+          "type": "integer"
+        },
+        "rule_name": {
+          "type": "string"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "start_only": {
+          "type": "boolean"
+        },
+        "structure": {
+          "$ref": "#/$defs/exstream.ComponentStructure"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "has_content",
+        "paragraph_oi",
+        "paragraph_seq",
+        "seq",
+        "start_only",
+        "version"
+      ]
+    },
+    "exstream.ComponentStructure": {
+      "title": "ComponentStructure",
+      "type": "object",
+      "properties": {
+        "component_type": {
+          "type": "string"
+        },
+        "component_type_label": {
+          "type": "string"
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "language_name": {
+          "type": "string"
+        },
+        "language_oi": {
+          "type": "string"
+        },
+        "owner_kind": {
+          "type": "string"
+        },
+        "owner_oi": {
+          "type": "integer"
+        },
+        "owner_tn": {
+          "type": "string"
+        },
+        "owner_version": {
+          "type": "integer"
+        },
+        "paragraph_oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "has_content",
+        "kind",
+        "seq"
+      ]
+    },
+    "exstream.ContentComponent": {
+      "title": "ContentComponent",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentComponent"
+          }
+        },
+        "component_kind": {
+          "type": "string"
+        },
+        "component_type": {
+          "type": "string"
+        },
+        "component_type_label": {
+          "type": "string"
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "depth": {
+          "type": "integer"
+        },
+        "design_layer_name": {
+          "type": "string"
+        },
+        "design_layer_oi": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "language_name": {
+          "type": "string"
+        },
+        "language_oi": {
+          "type": "string"
+        },
+        "library_component_name": {
+          "type": "string"
+        },
+        "library_component_oi": {
+          "type": "string"
+        },
+        "many_field_kind": {
+          "type": "string"
+        },
+        "many_field_name": {
+          "type": "string"
+        },
+        "many_field_oi": {
+          "type": "string"
+        },
+        "many_field_resolved": {
+          "type": "boolean"
+        },
+        "many_func_kind": {
+          "type": "string"
+        },
+        "many_func_name": {
+          "type": "string"
+        },
+        "many_func_oi": {
+          "type": "string"
+        },
+        "many_func_resolved": {
+          "type": "boolean"
+        },
+        "many_hyper_oi": {
+          "type": "string"
+        },
+        "many_irole_oi": {
+          "type": "string"
+        },
+        "many_message_name": {
+          "type": "string"
+        },
+        "many_message_oi": {
+          "type": "string"
+        },
+        "many_rule_kind": {
+          "type": "string"
+        },
+        "many_rule_name": {
+          "type": "string"
+        },
+        "many_rule_oi": {
+          "type": "string"
+        },
+        "many_rule_resolved": {
+          "type": "boolean"
+        },
+        "many_var_name": {
+          "type": "string"
+        },
+        "many_var_oi": {
+          "type": "string"
+        },
+        "many_var_target_oi": {
+          "type": "integer"
+        },
+        "named_flow_name": {
+          "type": "string"
+        },
+        "named_flow_oi": {
+          "type": "string"
+        },
+        "named_flow_resolved": {
+          "type": "boolean"
+        },
+        "owner_kind": {
+          "type": "string"
+        },
+        "owner_oi": {
+          "type": "integer"
+        },
+        "owner_tn": {
+          "type": "string"
+        },
+        "owner_version": {
+          "type": "integer"
+        },
+        "paragraph_oi": {
+          "type": "integer"
+        },
+        "paragraph_seq": {
+          "type": "integer"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ComponentFinding"
+          }
+        },
+        "rule_name": {
+          "type": "string"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "start_only": {
+          "type": "boolean"
+        },
+        "structure": {
+          "$ref": "#/$defs/exstream.ComponentStructure"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "depth",
+        "has_content",
+        "paragraph_oi",
+        "paragraph_seq",
+        "seq",
+        "start_only",
+        "version"
+      ]
+    },
+    "exstream.ContentTreeDocument": {
+      "title": "ContentTreeDocument",
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/exstream.DocumentVersion"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.DocumentPage"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTreeSection"
+          }
+        }
+      },
+      "required": [
+        "document"
+      ]
+    },
+    "exstream.ContentTreeParagraph": {
+      "title": "ContentTreeParagraph",
+      "type": "object",
+      "properties": {
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentComponent"
+          }
+        },
+        "paragraph": {
+          "$ref": "#/$defs/exstream.SectionParagraph"
+        }
+      },
+      "required": [
+        "paragraph"
+      ]
+    },
+    "exstream.ContentTreeSection": {
+      "title": "ContentTreeSection",
+      "type": "object",
+      "properties": {
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTreeParagraph"
+          }
+        },
+        "section": {
+          "$ref": "#/$defs/exstream.DocumentSection"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentTreeSection"
+          }
+        }
+      },
+      "required": [
+        "section"
+      ]
+    },
+    "exstream.ContentTreeSummary": {
+      "title": "ContentTreeSummary",
+      "type": "object",
+      "properties": {
+        "application_variables": {
+          "type": "integer"
+        },
+        "approval_gaps": {
+          "type": "integer"
+        },
+        "barcode_prefixes": {
+          "type": "integer"
+        },
+        "campaigns": {
+          "type": "integer"
+        },
+        "component_types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "components": {
+          "type": "integer"
+        },
+        "content_variable_uses": {
+          "type": "integer"
+        },
+        "data_files": {
+          "type": "integer"
+        },
+        "design_layers": {
+          "type": "integer"
+        },
+        "direct_library_component_refs": {
+          "type": "integer"
+        },
+        "doc_message_uses": {
+          "type": "integer"
+        },
+        "documents": {
+          "type": "integer"
+        },
+        "fields": {
+          "type": "integer"
+        },
+        "functions": {
+          "type": "integer"
+        },
+        "included_applications": {
+          "type": "integer"
+        },
+        "included_by_applications": {
+          "type": "integer"
+        },
+        "library_component_refs": {
+          "type": "integer"
+        },
+        "library_components": {
+          "type": "integer"
+        },
+        "message_pages": {
+          "type": "integer"
+        },
+        "messages": {
+          "type": "integer"
+        },
+        "metadata_variables": {
+          "type": "integer"
+        },
+        "named_flows": {
+          "type": "integer"
+        },
+        "nested_components": {
+          "type": "integer"
+        },
+        "nested_library_component_refs": {
+          "type": "integer"
+        },
+        "output_queues": {
+          "type": "integer"
+        },
+        "page_components": {
+          "type": "integer"
+        },
+        "page_frames": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "paper_types": {
+          "type": "integer"
+        },
+        "paragraphs": {
+          "type": "integer"
+        },
+        "rules": {
+          "type": "integer"
+        },
+        "search_keys": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "style_sheets": {
+          "type": "integer"
+        },
+        "text_rules": {
+          "type": "integer"
+        },
+        "unique_banner_pages": {
+          "type": "integer"
+        },
+        "unique_barcodes": {
+          "type": "integer"
+        },
+        "unique_cascading_style_sheets": {
+          "type": "integer"
+        },
+        "unique_color_families": {
+          "type": "integer"
+        },
+        "unique_container_labels": {
+          "type": "integer"
+        },
+        "unique_data_files": {
+          "type": "integer"
+        },
+        "unique_design_layers": {
+          "type": "integer"
+        },
+        "unique_documents": {
+          "type": "integer"
+        },
+        "unique_editable_properties": {
+          "type": "integer"
+        },
+        "unique_fields": {
+          "type": "integer"
+        },
+        "unique_font_faces": {
+          "type": "integer"
+        },
+        "unique_fonts": {
+          "type": "integer"
+        },
+        "unique_functions": {
+          "type": "integer"
+        },
+        "unique_hyperlink_anchors": {
+          "type": "integer"
+        },
+        "unique_inserters": {
+          "type": "integer"
+        },
+        "unique_internal_roles": {
+          "type": "integer"
+        },
+        "unique_languages": {
+          "type": "integer"
+        },
+        "unique_library_components": {
+          "type": "integer"
+        },
+        "unique_message_templates": {
+          "type": "integer"
+        },
+        "unique_message_types": {
+          "type": "integer"
+        },
+        "unique_messages": {
+          "type": "integer"
+        },
+        "unique_metadata": {
+          "type": "integer"
+        },
+        "unique_named_colors": {
+          "type": "integer"
+        },
+        "unique_named_flows": {
+          "type": "integer"
+        },
+        "unique_output_devices": {
+          "type": "integer"
+        },
+        "unique_page_templates": {
+          "type": "integer"
+        },
+        "unique_pages": {
+          "type": "integer"
+        },
+        "unique_paper_types": {
+          "type": "integer"
+        },
+        "unique_rules": {
+          "type": "integer"
+        },
+        "unique_search_keys": {
+          "type": "integer"
+        },
+        "unique_style_sheets": {
+          "type": "integer"
+        },
+        "unique_styles": {
+          "type": "integer"
+        },
+        "unique_variables": {
+          "type": "integer"
+        },
+        "usage_rules": {
+          "type": "integer"
+        },
+        "variable_uses": {
+          "type": "integer"
+        },
+        "variables": {
+          "type": "integer"
+        },
+        "view_pages": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "components",
+        "design_layers",
+        "documents",
+        "fields",
+        "functions",
+        "library_components",
+        "messages",
+        "named_flows",
+        "nested_components",
+        "page_components",
+        "page_frames",
+        "pages",
+        "paragraphs",
+        "rules",
+        "sections",
+        "variables"
+      ]
+    },
+    "exstream.ContentTreeView": {
+      "title": "ContentTreeView",
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/exstream.ApplicationViewRef"
+        }
+      },
+      "required": [
+        "view"
+      ]
+    },
+    "exstream.DocumentPage": {
+      "title": "DocumentPage",
+      "type": "object",
+      "properties": {
+        "accessibility_language_option": {
+          "type": "string"
+        },
+        "accessibility_language_option_code": {
+          "type": "string"
+        },
+        "accessibility_language_variable_oi": {
+          "type": "string"
+        },
+        "aggregate_data": {
+          "type": "string"
+        },
+        "aggregate_data_code": {
+          "type": "string"
+        },
+        "bottom_flow_margin": {
+          "type": "string"
+        },
+        "can_split_text": {
+          "type": "string"
+        },
+        "can_split_text_code": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "checksum": {
+          "type": "string"
+        },
+        "checksum_code": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentComponent"
+          }
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "default_background": {
+          "type": "string"
+        },
+        "default_background_code": {
+          "type": "string"
+        },
+        "design_resolution": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "duplex": {
+          "type": "string"
+        },
+        "duplex_code": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "editable_property_oi": {
+          "type": "string"
+        },
+        "flow_to_page_name": {
+          "type": "string"
+        },
+        "flow_to_page_oi": {
+          "type": "string"
+        },
+        "flow_type": {
+          "type": "string"
+        },
+        "flow_type_code": {
+          "type": "string"
+        },
+        "form_type": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.LayoutFrame"
+          }
+        },
+        "group_required": {
+          "type": "string"
+        },
+        "group_required_code": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "hyperlink_new_window": {
+          "type": "string"
+        },
+        "hyperlink_new_window_code": {
+          "type": "string"
+        },
+        "hyperlink_type": {
+          "type": "string"
+        },
+        "hyperlink_type_code": {
+          "type": "string"
+        },
+        "hyperlink_variable_oi": {
+          "type": "string"
+        },
+        "id_variable_oi": {
+          "type": "string"
+        },
+        "init_function_oi": {
+          "type": "string"
+        },
+        "interactive_interview": {
+          "type": "string"
+        },
+        "interactive_interview_code": {
+          "type": "string"
+        },
+        "internet": {
+          "type": "string"
+        },
+        "internet_code": {
+          "type": "string"
+        },
+        "jurisdiction_use": {
+          "type": "string"
+        },
+        "jurisdiction_use_code": {
+          "type": "string"
+        },
+        "keep_with_next": {
+          "type": "string"
+        },
+        "keep_with_next_code": {
+          "type": "string"
+        },
+        "keep_with_previous": {
+          "type": "string"
+        },
+        "keep_with_previous_code": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "max_copies": {
+          "type": "string"
+        },
+        "message_type_name": {
+          "type": "string"
+        },
+        "message_type_oi": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "page_number": {
+          "type": "string"
+        },
+        "page_orientation": {
+          "type": "string"
+        },
+        "page_placement": {
+          "type": "string"
+        },
+        "page_placement_code": {
+          "type": "string"
+        },
+        "page_position": {
+          "type": "string"
+        },
+        "page_position_label": {
+          "type": "string"
+        },
+        "page_template_name": {
+          "type": "string"
+        },
+        "page_template_oi": {
+          "type": "string"
+        },
+        "paper_type_name": {
+          "type": "string"
+        },
+        "paper_type_oi": {
+          "type": "string"
+        },
+        "paper_type_variable_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "references": {
+          "$ref": "#/$defs/exstream.DocumentPageReferences"
+        },
+        "renumber_text": {
+          "type": "string"
+        },
+        "renumber_text_code": {
+          "type": "string"
+        },
+        "revision_tracking": {
+          "type": "string"
+        },
+        "revision_tracking_code": {
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "send_default": {
+          "type": "string"
+        },
+        "send_default_code": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "size_x": {
+          "type": "string"
+        },
+        "size_y": {
+          "type": "string"
+        },
+        "source_table": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "style_sheet_name": {
+          "type": "string"
+        },
+        "style_sheet_oi": {
+          "type": "string"
+        },
+        "template_name": {
+          "type": "string"
+        },
+        "template_oi": {
+          "type": "string"
+        },
+        "top_flow_margin": {
+          "type": "string"
+        },
+        "track_begin": {
+          "type": "string"
+        },
+        "track_end": {
+          "type": "string"
+        },
+        "tracking_level": {
+          "type": "string"
+        },
+        "type_name": {
+          "type": "string"
+        },
+        "type_name_code": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "use_for_cbd_only": {
+          "type": "string"
+        },
+        "use_for_cbd_only_code": {
+          "type": "string"
+        },
+        "user_identifier": {
+          "type": "string"
+        },
+        "validate_function_oi": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "web_form": {
+          "type": "string"
+        },
+        "web_form_code": {
+          "type": "string"
+        },
+        "weight_selection_type": {
+          "type": "string"
+        },
+        "weight_selection_type_code": {
+          "type": "string"
+        },
+        "weight_variable_oi": {
+          "type": "string"
+        },
+        "widow_orphan": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "has_content",
+        "ref_oi",
+        "seq",
+        "source_table"
+      ]
+    },
+    "exstream.DocumentPageReferences": {
+      "title": "DocumentPageReferences",
+      "type": "object",
+      "properties": {
+        "accessibility_language_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "color_families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "container_labels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "editable_property": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "flow_to_page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "hyperlink_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "id_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "init_function": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "message_type": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "named_colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "page_template": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paper_type": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paper_type_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "style_sheet": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "template": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "validate_function": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "weight_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        }
+      }
+    },
+    "exstream.DocumentReferences": {
+      "title": "DocumentReferences",
+      "type": "object",
+      "properties": {
+        "editable_property": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "id_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "message_include_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paper_type_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paragraph_include_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        }
+      }
+    },
+    "exstream.DocumentSection": {
+      "title": "DocumentSection",
+      "type": "object",
+      "properties": {
+        "aggregate_boundary": {
+          "type": "string"
+        },
+        "aggregate_boundary_code": {
+          "type": "string"
+        },
+        "can_aggregate": {
+          "type": "string"
+        },
+        "can_aggregate_code": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "component_findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ComponentFinding"
+          }
+        },
+        "component_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ComponentRef"
+          }
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "data_section_name": {
+          "type": "string"
+        },
+        "data_section_use": {
+          "type": "string"
+        },
+        "data_section_use_code": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "design_page_name": {
+          "type": "string"
+        },
+        "design_page_oi": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "editable_property_oi": {
+          "type": "string"
+        },
+        "flow_target_type": {
+          "type": "string"
+        },
+        "flow_target_type_code": {
+          "type": "string"
+        },
+        "frame_usage": {
+          "type": "string"
+        },
+        "frame_usage_code": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "has_rule_text": {
+          "type": "boolean"
+        },
+        "jurisdiction_use": {
+          "type": "string"
+        },
+        "jurisdiction_use_code": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "max_allowed_paras": {
+          "type": "string"
+        },
+        "message_type_name": {
+          "type": "string"
+        },
+        "message_type_oi": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "named_flow_name": {
+          "type": "string"
+        },
+        "named_flow_oi": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.SectionParagraph"
+          }
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "references": {
+          "$ref": "#/$defs/exstream.DocumentSectionReferences"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "rule_text": {
+          "type": "string"
+        },
+        "section_name_node": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.DocumentSection"
+          }
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "has_content",
+        "has_rule_text",
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.DocumentSectionReferences": {
+      "title": "DocumentSectionReferences",
+      "type": "object",
+      "properties": {
+        "design_page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "editable_property": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "message_type": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "named_flow": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        }
+      }
+    },
+    "exstream.DocumentVersion": {
+      "title": "DocumentVersion",
+      "type": "object",
+      "properties": {
+        "approved": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "back_page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "back_page_oi": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "doc_type": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "editable_property_oi": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "has_rule_text": {
+          "type": "boolean"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectProperty"
+          }
+        },
+        "references": {
+          "$ref": "#/$defs/exstream.DocumentReferences"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "rule_text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "version_description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_version",
+        "has_rule_text",
+        "name",
+        "oi",
+        "status",
+        "version"
+      ]
+    },
+    "exstream.GraphObject": {
+      "title": "GraphObject",
+      "type": "object",
+      "properties": {
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "file_format": {
+          "type": "string"
+        },
+        "file_format_code": {
+          "type": "string"
+        },
+        "layout_rows": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "page_count": {
+          "type": "integer"
+        },
+        "printer_name": {
+          "type": "string"
+        },
+        "printer_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "section_count": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.LayoutFrame": {
+      "title": "LayoutFrame",
+      "type": "object",
+      "properties": {
+        "allow_bleed": {
+          "type": "boolean"
+        },
+        "allows_smaller": {
+          "type": "boolean"
+        },
+        "auto_hide": {
+          "type": "boolean"
+        },
+        "bleed_bottom": {
+          "type": "string"
+        },
+        "bleed_left": {
+          "type": "string"
+        },
+        "bleed_right": {
+          "type": "string"
+        },
+        "bleed_top": {
+          "type": "string"
+        },
+        "can_be_graphic": {
+          "type": "boolean"
+        },
+        "can_be_table_flow": {
+          "type": "boolean"
+        },
+        "can_be_text": {
+          "type": "boolean"
+        },
+        "can_be_toc": {
+          "type": "boolean"
+        },
+        "can_split": {
+          "type": "boolean"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "content_type_code": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "enable_content_authoring": {
+          "type": "boolean"
+        },
+        "flow_around": {
+          "type": "string"
+        },
+        "flow_around_code": {
+          "type": "string"
+        },
+        "flow_control": {
+          "type": "string"
+        },
+        "flow_control_code": {
+          "type": "string"
+        },
+        "footnote_type": {
+          "type": "string"
+        },
+        "footnote_type_code": {
+          "type": "string"
+        },
+        "frame_line_color": {
+          "type": "string"
+        },
+        "frame_line_offset": {
+          "type": "string"
+        },
+        "frame_line_style": {
+          "type": "string"
+        },
+        "frame_line_weight": {
+          "type": "string"
+        },
+        "frame_style": {
+          "type": "string"
+        },
+        "hide_margin": {
+          "type": "string"
+        },
+        "in_available_objects": {
+          "type": "boolean"
+        },
+        "is_placeholder": {
+          "type": "boolean"
+        },
+        "is_teaser": {
+          "type": "boolean"
+        },
+        "language_name": {
+          "type": "string"
+        },
+        "language_oi": {
+          "type": "integer"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "message_type_name": {
+          "type": "string"
+        },
+        "message_type_oi": {
+          "type": "string"
+        },
+        "min_size_after_overlap": {
+          "type": "string"
+        },
+        "multiple_message_count": {
+          "type": "string"
+        },
+        "multiple_message_type": {
+          "type": "string"
+        },
+        "multiple_message_type_code": {
+          "type": "string"
+        },
+        "multiple_messages_code": {
+          "type": "string"
+        },
+        "named_flow_name": {
+          "type": "string"
+        },
+        "named_flow_oi": {
+          "type": "string"
+        },
+        "num_text_columns": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string"
+        },
+        "orientation_code": {
+          "type": "string"
+        },
+        "paper_type_name": {
+          "type": "string"
+        },
+        "paper_type_oi": {
+          "type": "string"
+        },
+        "rect_bottom": {
+          "type": "string"
+        },
+        "rect_left": {
+          "type": "string"
+        },
+        "rect_right": {
+          "type": "string"
+        },
+        "rect_top": {
+          "type": "string"
+        },
+        "reference_name": {
+          "type": "string"
+        },
+        "relative_above": {
+          "type": "string"
+        },
+        "relative_above_code": {
+          "type": "string"
+        },
+        "relative_y_position": {
+          "type": "string"
+        },
+        "restrict_editing": {
+          "type": "boolean"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "space_use": {
+          "type": "string"
+        },
+        "space_use_code": {
+          "type": "string"
+        },
+        "template_name": {
+          "type": "string"
+        },
+        "template_oi": {
+          "type": "string"
+        },
+        "text_column_gutter_width": {
+          "type": "string"
+        },
+        "uuid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "allow_bleed",
+        "allows_smaller",
+        "auto_hide",
+        "can_be_graphic",
+        "can_be_table_flow",
+        "can_be_text",
+        "can_be_toc",
+        "can_split",
+        "enable_content_authoring",
+        "in_available_objects",
+        "is_placeholder",
+        "is_teaser",
+        "locked",
+        "restrict_editing",
+        "seq"
+      ]
+    },
+    "exstream.ObjectProperty": {
+      "title": "ObjectProperty",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "exstream.ObjectRef": {
+      "title": "ObjectRef",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "oi",
+        "role"
+      ]
+    },
+    "exstream.SectionParagraph": {
+      "title": "SectionParagraph",
+      "type": "object",
+      "properties": {
+        "accessibility_language_option": {
+          "type": "string"
+        },
+        "accessibility_language_option_code": {
+          "type": "string"
+        },
+        "accessibility_language_variable_name": {
+          "type": "string"
+        },
+        "accessibility_language_variable_oi": {
+          "type": "string"
+        },
+        "aggregate_data": {
+          "type": "string"
+        },
+        "aggregate_data_code": {
+          "type": "string"
+        },
+        "bottom_flow_margin": {
+          "type": "string"
+        },
+        "can_split_text": {
+          "type": "string"
+        },
+        "can_split_text_code": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "checksum": {
+          "type": "string"
+        },
+        "checksum_code": {
+          "type": "string"
+        },
+        "component_count": {
+          "type": "integer"
+        },
+        "component_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "component_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "component_versions": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "content_bytes": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "default_background": {
+          "type": "string"
+        },
+        "default_background_code": {
+          "type": "string"
+        },
+        "design_resolution": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "duplex": {
+          "type": "string"
+        },
+        "duplex_code": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "editable_property_oi": {
+          "type": "string"
+        },
+        "flow_to_page_name": {
+          "type": "string"
+        },
+        "flow_to_page_oi": {
+          "type": "string"
+        },
+        "flow_type": {
+          "type": "string"
+        },
+        "flow_type_code": {
+          "type": "string"
+        },
+        "form_type": {
+          "type": "string"
+        },
+        "group_required": {
+          "type": "string"
+        },
+        "group_required_code": {
+          "type": "string"
+        },
+        "has_content": {
+          "type": "boolean"
+        },
+        "hyperlink_new_window": {
+          "type": "string"
+        },
+        "hyperlink_new_window_code": {
+          "type": "string"
+        },
+        "hyperlink_type": {
+          "type": "string"
+        },
+        "hyperlink_type_label": {
+          "type": "string"
+        },
+        "hyperlink_variable_name": {
+          "type": "string"
+        },
+        "hyperlink_variable_oi": {
+          "type": "string"
+        },
+        "id_variable_oi": {
+          "type": "string"
+        },
+        "init_function_oi": {
+          "type": "string"
+        },
+        "interactive_interview": {
+          "type": "string"
+        },
+        "interactive_interview_code": {
+          "type": "string"
+        },
+        "internet": {
+          "type": "string"
+        },
+        "internet_code": {
+          "type": "string"
+        },
+        "jurisdiction_use": {
+          "type": "string"
+        },
+        "jurisdiction_use_code": {
+          "type": "string"
+        },
+        "keep_with_next": {
+          "type": "string"
+        },
+        "keep_with_next_code": {
+          "type": "string"
+        },
+        "keep_with_previous": {
+          "type": "string"
+        },
+        "keep_with_previous_code": {
+          "type": "string"
+        },
+        "language_ois": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "message_type_name": {
+          "type": "string"
+        },
+        "message_type_oi": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "orientation": {
+          "type": "string"
+        },
+        "orientation_code": {
+          "type": "string"
+        },
+        "page_placement": {
+          "type": "string"
+        },
+        "page_placement_code": {
+          "type": "string"
+        },
+        "page_template_name": {
+          "type": "string"
+        },
+        "page_template_oi": {
+          "type": "string"
+        },
+        "paper_type_name": {
+          "type": "string"
+        },
+        "paper_type_oi": {
+          "type": "string"
+        },
+        "paper_type_variable_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "references": {
+          "$ref": "#/$defs/exstream.SectionParagraphReferences"
+        },
+        "renumber_text": {
+          "type": "string"
+        },
+        "renumber_text_code": {
+          "type": "string"
+        },
+        "revision_tracking": {
+          "type": "string"
+        },
+        "revision_tracking_code": {
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule_oi": {
+          "type": "string"
+        },
+        "send_default": {
+          "type": "string"
+        },
+        "send_default_code": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "size_x": {
+          "type": "string"
+        },
+        "size_y": {
+          "type": "string"
+        },
+        "source_table": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "style_sheet_name": {
+          "type": "string"
+        },
+        "style_sheet_oi": {
+          "type": "string"
+        },
+        "template_name": {
+          "type": "string"
+        },
+        "template_oi": {
+          "type": "string"
+        },
+        "top_flow_margin": {
+          "type": "string"
+        },
+        "track_begin": {
+          "type": "string"
+        },
+        "track_end": {
+          "type": "string"
+        },
+        "tracking_level": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "type_code": {
+          "type": "string"
+        },
+        "type_name": {
+          "type": "string"
+        },
+        "type_name_code": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "use_for_cbd_only": {
+          "type": "string"
+        },
+        "use_for_cbd_only_code": {
+          "type": "string"
+        },
+        "user_identifier": {
+          "type": "string"
+        },
+        "validate_function_oi": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "web_form": {
+          "type": "string"
+        },
+        "web_form_code": {
+          "type": "string"
+        },
+        "widow_orphan": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_count",
+        "has_content",
+        "ref_oi",
+        "seq",
+        "source_table"
+      ]
+    },
+    "exstream.SectionParagraphReferences": {
+      "title": "SectionParagraphReferences",
+      "type": "object",
+      "properties": {
+        "accessibility_language_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "color_families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "container_labels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "editable_property": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "flow_to_page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "hyperlink_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "id_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "init_function": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "message_type": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "named_colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "page_template": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paper_type": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "paper_type_variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "style_sheet": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "template": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "validate_function": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        }
+      }
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

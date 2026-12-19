@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "reviewed_schema_hash": "sha256:08c8bdbe42f3fb608037c37538f55a616fb6003f54801a8a2b4bb878864e904e",
+  "read_routes": {
+    "catalog.rows": {
+      "model_method": "ReadCatalogRows",
+      "store_port": "CatalogRowReader",
+      "store_method": "ReadCatalogRows",
+      "capability_operation": "design.rows",
+      "output_kind": "db.rows",
+      "cli_command": "db rows"
+    }
+  },
+  "sensitive_selectors": [
+    { "table": "ACTIVEUSERS", "all_non_content": true },
+    { "table": "DLF_KEY", "all_non_content": true },
+    {
+      "table": "USERTBL",
+      "columns": ["PASSWORD", "PW_HIST", "ENC_PASSWORD", "ENC_PW_HIST"]
+    },
+    {
+      "table": "SYSTEMTBL",
+      "columns": [
+        "KEY1", "KEY2", "KEY3", "KEY4", "KEY5", "KEY6", "KEY7", "KEY8", "KEY9",
+        "KEY10", "EXSTREAM_KEY", "OTDS_URL", "MGW_URL"
+      ]
+    },
+    {
+      "table": "DATAFILE",
+      "columns": [
+        "TESTPASSWORD", "PRODPASSWORD", "TEST_ENC_PASSWORD", "PROD_ENC_PASSWORD",
+        "TESTDSN", "PRODDSN", "TESTOPENPARAMS", "PRODOPENPARAMS"
+      ]
+    },
+    {
+      "table": "E_DATAFILE",
+      "columns": [
+        "TESTPASSWORD", "PRODPASSWORD", "TEST_ENC_PASSWORD", "PROD_ENC_PASSWORD",
+        "TESTDSN", "PRODDSN"
+      ]
+    },
+    {
+      "table": "EX_DATAFILE",
+      "columns": [
+        "TEST_ENC_PASSWORD", "PROD_ENC_PASSWORD", "WEBSVCTESTURL", "WEBSVCPRODURL"
+      ]
+    },
+    {
+      "table": "EX_DATAFILE_AUX",
+      "columns": ["HTTPAUTHPASS", "HTTPAUTHUSER", "TESTDSN", "PRODDSN"]
+    },
+    { "table": "CONNECTOR", "columns": ["OPENPARAMS"] },
+    {
+      "table": "EMPOWER_SETTINGS",
+      "columns": ["LDAPUPURL", "LDAPGPURL", "AUTHENTICATION_URL"]
+    },
+    {
+      "table": "LIVE_SETTINGS",
+      "columns": ["LDAPUPURL", "LDAPGPURL", "AUTHENTICATION_URL"]
+    },
+    { "table": "EVENT_LOG", "columns": ["DETAILS", "DESCRIPTION"] },
+    { "table": "EAM_LOG", "columns": ["ACTION_DETAILS"] }
+  ]
+}

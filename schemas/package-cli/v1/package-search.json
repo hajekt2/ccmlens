@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/package-cli/v1/package-search.json",
+  "title": "ccmlens-package package search",
+  "description": "Fields of one .pub package that contain a literal term, in package report object order, one page at a time. Each hit names the object and the report field it matched, and carries a snippet bounded to 160 characters rather than the whole field. An empty hits array means no field matched, not that search is unavailable.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/package/command-reference.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "file": {
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/pub.FormatGeneration"
+    },
+    "has_more": {
+      "type": "boolean"
+    },
+    "hits": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/pub.SearchHit"
+      }
+    },
+    "hits_by_object_type": {
+      "description": "How total_hits splits by object type, the type holding the most matches first and the type name breaking a tie. It covers the whole searched scope, so it does not change with --offset, and it reports nothing when no field matched.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/pub.SearchTypeCount"
+      }
+    },
+    "json_mode": {
+      "description": "The depth the search read the package at. Search is always detailed, so wording and source are in scope.",
+      "type": "string",
+      "const": "detailed"
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "package_search"
+    },
+    "limit": {
+      "type": "integer"
+    },
+    "object_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "offset": {
+      "type": "integer"
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 1
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "term": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "total_hits": {
+      "description": "Matching fields in the whole searched scope, not the page, so it does not change with --offset. A zero means no field matched; the field is optional so a search document that carries no counts still validates.",
+      "type": "integer"
+    },
+    "unsupported_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pub.UnknownCatalogType"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "file",
+    "format",
+    "has_more",
+    "hits",
+    "json_mode",
+    "kind",
+    "limit",
+    "offset",
+    "schema_version",
+    "sha256",
+    "term",
+    "tool_version"
+  ],
+  "$defs": {
+    "pub.FormatDecoders": {
+      "title": "FormatDecoders",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "file_info": {
+          "type": "string"
+        },
+        "inventory": {
+          "type": "string"
+        },
+        "text_blocks": {
+          "type": "string"
+        },
+        "text_content": {
+          "type": "string"
+        },
+        "variable_settings": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "file_info",
+        "inventory",
+        "text_blocks",
+        "text_content",
+        "variable_settings"
+      ]
+    },
+    "pub.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "decoders": {
+          "$ref": "#/$defs/pub.FormatDecoders"
+        },
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decoders",
+        "design_manager_version",
+        "label",
+        "note",
+        "support"
+      ]
+    },
+    "pub.SearchHit": {
+      "title": "SearchHit",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "snippet": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "name",
+        "object_type",
+        "snippet"
+      ]
+    },
+    "pub.SearchTypeCount": {
+      "title": "SearchTypeCount",
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "integer"
+        },
+        "object_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hits",
+        "object_type"
+      ]
+    },
+    "pub.UnknownCatalogType": {
+      "title": "UnknownCatalogType",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "type_code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/package-cli/v1/package-inspection.json",
+  "title": "ccmlens-package package inspection",
+  "description": "What a .pub file is, read without committing to parsing it: the container header, the format generation it belongs to and which decoders read that generation, and whether a full report could be produced. It is produced for files this build cannot parse, which is what separates it from a report.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/package/command-reference.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "container": {
+      "$ref": "#/$defs/pub.PackageContainer"
+    },
+    "file": {
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/pub.FormatGeneration"
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "package_inspection"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "object_count": {
+      "type": "integer"
+    },
+    "overview": {
+      "type": "object"
+    },
+    "parse_error": {
+      "type": "string"
+    },
+    "parse_status": {
+      "type": "string"
+    },
+    "recognized": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 1
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "container",
+    "file",
+    "format",
+    "kind",
+    "parse_status",
+    "recognized",
+    "schema_version",
+    "sha256",
+    "tool_version"
+  ],
+  "$defs": {
+    "pub.FormatDecoders": {
+      "title": "FormatDecoders",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "file_info": {
+          "type": "string"
+        },
+        "inventory": {
+          "type": "string"
+        },
+        "text_blocks": {
+          "type": "string"
+        },
+        "text_content": {
+          "type": "string"
+        },
+        "variable_settings": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "file_info",
+        "inventory",
+        "text_blocks",
+        "text_content",
+        "variable_settings"
+      ]
+    },
+    "pub.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "decoders": {
+          "$ref": "#/$defs/pub.FormatDecoders"
+        },
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decoders",
+        "design_manager_version",
+        "label",
+        "note",
+        "support"
+      ]
+    },
+    "pub.PackageContainer": {
+      "title": "PackageContainer",
+      "type": "object",
+      "properties": {
+        "catalog_anchor": {
+          "type": "integer"
+        },
+        "catalog_magic_ok": {
+          "type": "boolean"
+        },
+        "catalog_rows": {
+          "type": "integer"
+        },
+        "declared_size_bytes": {
+          "type": "integer"
+        },
+        "end_marker": {
+          "type": "boolean"
+        },
+        "header_marker_offset": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "size_bytes": {
+          "type": "integer"
+        },
+        "wide_strings": {
+          "type": "boolean"
+        },
+        "writer_version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "catalog_anchor",
+        "catalog_magic_ok",
+        "catalog_rows",
+        "declared_size_bytes",
+        "end_marker",
+        "header_marker_offset",
+        "size_bytes",
+        "wide_strings",
+        "writer_version"
+      ]
+    }
+  }
+}

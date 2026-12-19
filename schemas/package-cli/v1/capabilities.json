@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/package-cli/v1/capabilities.json",
+  "title": "ccmlens-package capabilities",
+  "description": "The released build, JSON contracts, design.* operations, and package-format support known to this binary. Validated generations are separated from formats that merely decode or parse.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/package/command-reference.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "assessed_generation": {
+      "$ref": "#/$defs/pub.FormatGeneration"
+    },
+    "cli": {
+      "$ref": "#/$defs/capability.Build"
+    },
+    "contracts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/capability.Contract"
+      }
+    },
+    "format_coverage": {
+      "$ref": "#/$defs/pub.CapabilityFormatCoverage"
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "capabilities"
+    },
+    "operations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/capability.Operation"
+      }
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 1
+    }
+  },
+  "required": [
+    "cli",
+    "contracts",
+    "format_coverage",
+    "kind",
+    "operations",
+    "schema_version"
+  ],
+  "$defs": {
+    "capability.Build": {
+      "title": "Build",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "go",
+        "os",
+        "version"
+      ]
+    },
+    "capability.Contract": {
+      "title": "Contract",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "schema_file": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "schema_file",
+        "schema_version"
+      ]
+    },
+    "capability.Operation": {
+      "title": "Operation",
+      "type": "object",
+      "properties": {
+        "bounds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "output_kinds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bounds",
+        "commands",
+        "coverage",
+        "name",
+        "output_kinds",
+        "support"
+      ]
+    },
+    "pub.CapabilityFormatCoverage": {
+      "title": "CapabilityFormatCoverage",
+      "type": "object",
+      "properties": {
+        "observed_generations": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/pub.GenerationEvidence"
+          }
+        },
+        "validated_generation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "observed_generations",
+        "validated_generation"
+      ]
+    },
+    "pub.FormatDecoders": {
+      "title": "FormatDecoders",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "file_info": {
+          "type": "string"
+        },
+        "inventory": {
+          "type": "string"
+        },
+        "text_blocks": {
+          "type": "string"
+        },
+        "text_content": {
+          "type": "string"
+        },
+        "variable_settings": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "file_info",
+        "inventory",
+        "text_blocks",
+        "text_content",
+        "variable_settings"
+      ]
+    },
+    "pub.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "decoders": {
+          "$ref": "#/$defs/pub.FormatDecoders"
+        },
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decoders",
+        "design_manager_version",
+        "label",
+        "note",
+        "support"
+      ]
+    },
+    "pub.GenerationEvidence": {
+      "title": "GenerationEvidence",
+      "type": "object",
+      "properties": {
+        "decoders": {
+          "$ref": "#/$defs/pub.FormatDecoders"
+        },
+        "design_manager_version": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decoders",
+        "design_manager_version",
+        "note",
+        "support"
+      ]
+    }
+  }
+}

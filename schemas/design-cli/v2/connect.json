@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/connect.json",
+  "title": "ccmlens-design connect",
+  "description": "The connectivity probe and the repository's own schema version.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/cli.connectResult",
+      "description": "The command payload. The connectivity probe and the repository's own schema version."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "connect"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "cli.connectResult": {
+      "title": "connectResult",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string"
+        },
+        "repository": {
+          "$ref": "#/$defs/exstream.RepositoryVersionStatus"
+        },
+        "result": {
+          "$ref": "#/$defs/database.ConnectionStatus"
+        }
+      },
+      "required": [
+        "profile",
+        "repository",
+        "result"
+      ]
+    },
+    "database.ConnectionStatus": {
+      "title": "ConnectionStatus",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string"
+        },
+        "driver": {
+          "type": "string"
+        },
+        "latency": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dialect",
+        "driver",
+        "latency",
+        "status"
+      ]
+    },
+    "exstream.RepositoryVersionStatus": {
+      "title": "RepositoryVersionStatus",
+      "type": "object",
+      "properties": {
+        "repository_version": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "supported_repository_version": {
+          "type": "string"
+        },
+        "warning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "supported_repository_version"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.inspect.json",
+  "title": "ccmlens-design db.inspect",
+  "description": "Driver, repository version, core tables, and system row counts.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.RepositoryInspection",
+      "description": "The command payload. Driver, repository version, core tables, and system row counts."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.inspect"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.RepositoryInspection": {
+      "title": "RepositoryInspection",
+      "type": "object",
+      "properties": {
+        "core_tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.TableProfile"
+          }
+        },
+        "driver": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "repository_version": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "supported_repository_version": {
+          "type": "string"
+        },
+        "system_rows": {
+          "type": "integer"
+        },
+        "version_status": {
+          "type": "string"
+        },
+        "version_warning": {
+          "type": "string"
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.RepositoryVersion"
+          }
+        }
+      },
+      "required": [
+        "core_tables",
+        "driver",
+        "supported_repository_version",
+        "system_rows",
+        "version_status"
+      ]
+    },
+    "exstream.RepositoryVersion": {
+      "title": "RepositoryVersion",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "columns"
+      ]
+    },
+    "exstream.TableProfile": {
+      "title": "TableProfile",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "exists",
+        "name",
+        "rows"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

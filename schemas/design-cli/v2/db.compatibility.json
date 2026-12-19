@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.compatibility.json",
+  "title": "ccmlens-design db.compatibility",
+  "description": "The repository schema version verdict for this build.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.RepositoryCompatibility",
+      "description": "The command payload. The repository schema version verdict for this build."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.compatibility"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.CompatibilityColumnFinding": {
+      "title": "CompatibilityColumnFinding",
+      "type": "object",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "table"
+      ]
+    },
+    "exstream.CompatibilityTableFinding": {
+      "title": "CompatibilityTableFinding",
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "group",
+        "kind",
+        "table"
+      ]
+    },
+    "exstream.RepositoryCompatibility": {
+      "title": "RepositoryCompatibility",
+      "type": "object",
+      "properties": {
+        "advisory": {
+          "type": "string"
+        },
+        "assessment": {
+          "type": "string"
+        },
+        "classified_boundaries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.SchemaRegistryTableProfile"
+          }
+        },
+        "driver": {
+          "type": "string"
+        },
+        "missing_registered_tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.CompatibilityTableFinding"
+          }
+        },
+        "missing_required_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.CompatibilityColumnFinding"
+          }
+        },
+        "repository_version": {
+          "type": "string"
+        },
+        "supported_repository_version": {
+          "type": "string"
+        },
+        "unexpected_populated_tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.SchemaRegistryTableProfile"
+          }
+        },
+        "version_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "assessment",
+        "driver",
+        "supported_repository_version",
+        "version_status"
+      ]
+    },
+    "exstream.SchemaRegistryTableProfile": {
+      "title": "SchemaRegistryTableProfile",
+      "type": "object",
+      "properties": {
+        "classification": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "registry_group": {
+          "type": "string"
+        },
+        "registry_kind": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "classification",
+        "columns",
+        "rows",
+        "table"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,939 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/package-cli/v6/package-report.json",
+  "title": "ccmlens-package package report",
+  "description": "A whole .pub package as this tool's report describes it: the overview, the object inventory, and the limits that applied while it was produced. It is also a comparison input, which is why it carries the digest of the package bytes behind it and the depth it was produced at.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/package/command-reference.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "file": {
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/pub.FormatGeneration"
+    },
+    "json_mode": {
+      "description": "The depth this document was produced at. Code, arguments, and wording exist in detailed only.",
+      "type": "string",
+      "enum": [
+        "standard",
+        "detailed"
+      ]
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "package_report"
+    },
+    "object_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "objects": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/pub.SnapshotObject"
+      }
+    },
+    "overview": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 6
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "summary": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "unsupported_types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pub.UnknownCatalogType"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "file",
+    "format",
+    "json_mode",
+    "kind",
+    "objects",
+    "overview",
+    "schema_version",
+    "sha256",
+    "summary",
+    "tool_version"
+  ],
+  "$defs": {
+    "designstate.ParagraphBlock": {
+      "title": "ParagraphBlock",
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string"
+        },
+        "end_indent": {
+          "type": "integer"
+        },
+        "line_height": {
+          "type": "integer"
+        },
+        "line_spacing": {
+          "type": "string"
+        },
+        "list_type": {
+          "type": "string"
+        },
+        "numbering": {
+          "$ref": "#/$defs/designstate.ParagraphNumbering"
+        },
+        "space_after": {
+          "type": "integer"
+        },
+        "space_before": {
+          "type": "integer"
+        },
+        "space_between": {
+          "type": "integer"
+        },
+        "start_indent": {
+          "type": "integer"
+        },
+        "text_indent": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "align",
+        "end_indent",
+        "line_height",
+        "line_spacing",
+        "list_type",
+        "space_after",
+        "space_before",
+        "space_between",
+        "start_indent",
+        "text_indent",
+        "unit"
+      ]
+    },
+    "designstate.ParagraphNumbering": {
+      "title": "ParagraphNumbering",
+      "type": "object",
+      "properties": {
+        "count_mode": {
+          "type": "string"
+        },
+        "counter": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "counter",
+        "level",
+        "value"
+      ]
+    },
+    "pub.FileInfo": {
+      "title": "FileInfo",
+      "type": "object",
+      "properties": {
+        "datamap_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "datasource": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delimiter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encoding": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mappings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/pub.FileMapping"
+          }
+        },
+        "root_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "datamap_path",
+        "datasource",
+        "delimiter",
+        "encoding",
+        "file_type",
+        "format",
+        "mappings",
+        "root_path",
+        "source_path"
+      ]
+    },
+    "pub.FileMapping": {
+      "title": "FileMapping",
+      "type": "object",
+      "properties": {
+        "begin": {
+          "type": "integer"
+        },
+        "layout": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "variable": {
+          "type": "string"
+        },
+        "variable_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "pub.FontProperties": {
+      "title": "FontProperties",
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string"
+        },
+        "point_size_pt": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family",
+        "point_size_pt",
+        "style",
+        "weight"
+      ]
+    },
+    "pub.FormatDecoders": {
+      "title": "FormatDecoders",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "file_info": {
+          "type": "string"
+        },
+        "inventory": {
+          "type": "string"
+        },
+        "text_blocks": {
+          "type": "string"
+        },
+        "text_content": {
+          "type": "string"
+        },
+        "variable_settings": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "file_info",
+        "inventory",
+        "text_blocks",
+        "text_content",
+        "variable_settings"
+      ]
+    },
+    "pub.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "decoders": {
+          "$ref": "#/$defs/pub.FormatDecoders"
+        },
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decoders",
+        "design_manager_version",
+        "label",
+        "note",
+        "support"
+      ]
+    },
+    "pub.FunctionArgumentDetails": {
+      "title": "FunctionArgumentDetails",
+      "type": "object",
+      "properties": {
+        "data_type": {
+          "type": "string"
+        },
+        "data_type_code": {
+          "type": "integer"
+        },
+        "default_value": {
+          "type": "string"
+        },
+        "is_array": {
+          "type": "boolean"
+        },
+        "is_optional": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pass_method": {
+          "type": "string"
+        },
+        "pass_method_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "data_type_code",
+        "default_value",
+        "is_array",
+        "is_optional",
+        "name",
+        "pass_method_code"
+      ]
+    },
+    "pub.NamedColor": {
+      "title": "NamedColor",
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/pub.RunColor"
+        },
+        "group": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "ordinal"
+      ]
+    },
+    "pub.PackageFieldAvailability": {
+      "title": "PackageFieldAvailability",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "state"
+      ]
+    },
+    "pub.RunColor": {
+      "title": "RunColor",
+      "type": "object",
+      "properties": {
+        "black": {
+          "type": "integer"
+        },
+        "blue": {
+          "type": "integer"
+        },
+        "cyan": {
+          "type": "integer"
+        },
+        "green": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "magenta": {
+          "type": "integer"
+        },
+        "named": {
+          "type": "string"
+        },
+        "red": {
+          "type": "integer"
+        },
+        "yellow": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "pub.SnapshotObject": {
+      "title": "SnapshotObject",
+      "type": "object",
+      "properties": {
+        "argument_details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.FunctionArgumentDetails"
+          }
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "availability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.PackageFieldAvailability"
+          }
+        },
+        "calc_method": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "code_origin": {
+          "type": "string"
+        },
+        "composed_text_blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.ParagraphBlock"
+          }
+        },
+        "composed_text_runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.TextRun"
+          }
+        },
+        "compute_time": {
+          "type": "string"
+        },
+        "data_type": {
+          "type": "string"
+        },
+        "file_info": {
+          "$ref": "#/$defs/pub.FileInfo"
+        },
+        "font": {
+          "$ref": "#/$defs/pub.FontProperties"
+        },
+        "last_edit_iso": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "named_colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.NamedColor"
+          }
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "post_sort": {
+          "type": "string"
+        },
+        "text_blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.ParagraphBlock"
+          }
+        },
+        "text_content": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text_runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.TextRun"
+          }
+        },
+        "variable_settings": {
+          "$ref": "#/$defs/pub.VariableSettings"
+        },
+        "version": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "last_edit_iso",
+        "name",
+        "object_type",
+        "oi",
+        "owner",
+        "version"
+      ]
+    },
+    "pub.TextRun": {
+      "title": "TextRun",
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/pub.RunColor"
+        },
+        "decoration": {
+          "type": "string"
+        },
+        "font": {
+          "type": "string"
+        },
+        "font_oi": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "variable": {
+          "type": "string"
+        },
+        "variable_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "color",
+        "font",
+        "kind"
+      ]
+    },
+    "pub.UnknownCatalogType": {
+      "title": "UnknownCatalogType",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "type_code"
+      ]
+    },
+    "pub.VariableCalculationSettings": {
+      "title": "VariableCalculationSettings",
+      "type": "object",
+      "properties": {
+        "compute_name": {
+          "type": "string"
+        },
+        "is_formula": {
+          "type": "string"
+        },
+        "late_compose": {
+          "type": "string"
+        },
+        "no_break": {
+          "type": "string"
+        },
+        "trace_level": {
+          "type": "string"
+        },
+        "uses_checksum_system_variables": {
+          "type": "string"
+        },
+        "watch_level": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariableDefaultValue": {
+      "title": "VariableDefaultValue",
+      "type": "object",
+      "properties": {
+        "language_oi": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "language_oi",
+        "sequence",
+        "value"
+      ]
+    },
+    "pub.VariableFormatSettings": {
+      "title": "VariableFormatSettings",
+      "type": "object",
+      "properties": {
+        "convert_yen": {
+          "type": "string"
+        },
+        "currency_after_negative": {
+          "type": "string"
+        },
+        "currency_after_number": {
+          "type": "string"
+        },
+        "currency_in_parentheses": {
+          "type": "string"
+        },
+        "currency_symbol": {
+          "type": "string"
+        },
+        "decimal_symbol": {
+          "type": "string"
+        },
+        "digits": {
+          "type": "integer"
+        },
+        "format_string": {
+          "type": "string"
+        },
+        "format_type": {
+          "type": "string"
+        },
+        "leading_zero": {
+          "type": "string"
+        },
+        "negative_format": {
+          "type": "string"
+        },
+        "thousands_symbol": {
+          "type": "string"
+        },
+        "use_legacy_behavior": {
+          "type": "string"
+        },
+        "use_locale_symbol": {
+          "type": "string"
+        },
+        "zero_format": {
+          "type": "string"
+        },
+        "zero_string": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariableFunctionReference": {
+      "title": "VariableFunctionReference",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        }
+      }
+    },
+    "pub.VariableInteractiveSettings": {
+      "title": "VariableInteractiveSettings",
+      "type": "object",
+      "properties": {
+        "custom_options": {
+          "type": "integer"
+        },
+        "default_entry_mask": {
+          "type": "string"
+        },
+        "exclude_data_sheet": {
+          "type": "string"
+        },
+        "interview": {
+          "type": "string"
+        },
+        "live_caption": {
+          "type": "string"
+        },
+        "live_selection": {
+          "type": "string"
+        },
+        "max_selections_allowed": {
+          "type": "integer"
+        },
+        "min_selections_allowed": {
+          "type": "integer"
+        }
+      }
+    },
+    "pub.VariableLookupSettings": {
+      "title": "VariableLookupSettings",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "auto_lookup": {
+          "type": "string"
+        },
+        "sorted": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariablePlaceholderSettings": {
+      "title": "VariablePlaceholderSettings",
+      "type": "object",
+      "properties": {
+        "dont_convert_html": {
+          "type": "string"
+        },
+        "import_has_vars": {
+          "type": "string"
+        },
+        "import_keep": {
+          "type": "integer"
+        },
+        "import_type": {
+          "type": "string"
+        },
+        "import_unique": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariablePrivacySettings": {
+      "title": "VariablePrivacySettings",
+      "type": "object",
+      "properties": {
+        "mask_all": {
+          "type": "string"
+        },
+        "mask_char": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariableSettings": {
+      "title": "VariableSettings",
+      "type": "object",
+      "properties": {
+        "calculation": {
+          "$ref": "#/$defs/pub.VariableCalculationSettings"
+        },
+        "defaults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pub.VariableDefaultValue"
+          }
+        },
+        "defaults_declared": {
+          "type": "integer"
+        },
+        "defaults_unavailable": {
+          "type": "integer"
+        },
+        "format": {
+          "$ref": "#/$defs/pub.VariableFormatSettings"
+        },
+        "interactive": {
+          "$ref": "#/$defs/pub.VariableInteractiveSettings"
+        },
+        "lookup": {
+          "$ref": "#/$defs/pub.VariableLookupSettings"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/pub.VariablePlaceholderSettings"
+        },
+        "privacy": {
+          "$ref": "#/$defs/pub.VariablePrivacySettings"
+        },
+        "type": {
+          "$ref": "#/$defs/pub.VariableTypeSettings"
+        },
+        "validation": {
+          "$ref": "#/$defs/pub.VariableValidationSettings"
+        }
+      }
+    },
+    "pub.VariableTypeSettings": {
+      "title": "VariableTypeSettings",
+      "type": "object",
+      "properties": {
+        "array_max": {
+          "type": "integer"
+        },
+        "array_reset": {
+          "type": "string"
+        },
+        "array_type": {
+          "type": "string"
+        },
+        "can_set_system_variable": {
+          "type": "string"
+        },
+        "is_cas_resource": {
+          "type": "string"
+        },
+        "language_dependent": {
+          "type": "string"
+        },
+        "multi_valued": {
+          "type": "string"
+        },
+        "reset_name": {
+          "type": "string"
+        },
+        "show_to_users": {
+          "type": "string"
+        }
+      }
+    },
+    "pub.VariableValidationSettings": {
+      "title": "VariableValidationSettings",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/pub.VariableFunctionReference"
+        },
+        "type": {
+          "type": "string"
+        },
+        "validate_1": {
+          "type": "string"
+        },
+        "validate_2": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

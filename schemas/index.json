@@ -1,0 +1,299 @@
+{
+  "note": "Every document is JSON Schema 2020-12 and stays open to unknown properties, because a minor release may add optional fields.",
+  "documents": [
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.content-tree",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.content-tree.json",
+      "description": "An application's decoded content hierarchy, bounded by --max-depth."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.describe",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.describe.json",
+      "description": "One application with its typed detail and reverse-usage collections."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.graph",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.graph.json",
+      "description": "An application's documents, queues, data files, and variables."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.list",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.list.json",
+      "description": "Every application in the repository, at the selected version mode."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.report",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.report.json",
+      "description": "A whole application snapshot, the input a diff compares."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "app.versions",
+      "schema_version": 2,
+      "file": "design-cli/v2/app.versions.json",
+      "description": "The stored versions of one application."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "capabilities",
+      "schema_version": 2,
+      "file": "design-cli/v2/capabilities.json",
+      "description": "The build, JSON contracts, design.* operations, and validated repository format coverage."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "connect",
+      "schema_version": 2,
+      "file": "design-cli/v2/connect.json",
+      "description": "The connectivity probe and the repository's own schema version."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "content.encoding-check",
+      "schema_version": 2,
+      "file": "design-cli/v2/content.encoding-check.json",
+      "description": "Decoded text checked against a target character encoding."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "content.extract",
+      "schema_version": 2,
+      "file": "design-cli/v2/content.extract.json",
+      "description": "All decoded correspondence text for one application."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "content.search",
+      "schema_version": 2,
+      "file": "design-cli/v2/content.search.json",
+      "description": "Decoded repository text matching a search pattern."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "contract.list",
+      "schema_version": 2,
+      "file": "design-cli/v2/contract.list.json",
+      "description": "The payload kinds this build writes, and where each one's schema is."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.applications",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.applications.json",
+      "description": "Every application in the repository, at the selected version mode."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.assets",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.assets.json",
+      "description": "Standalone original-image and library-component thumbnail resources."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.assets.extract",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.assets.extract.json",
+      "description": "One exact standalone image resource written to a new output file."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.compatibility",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.compatibility.json",
+      "description": "The repository schema version verdict for this build."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.content-payloads",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.content-payloads.json",
+      "description": "Which tables carry CONTENT payloads and how many decode."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.coverage",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.coverage.json",
+      "description": "Row and column population for every known object and relation table."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.decode-health",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.decode-health.json",
+      "description": "Where CONTENT decoding stops, by payload family."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.events",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.events.json",
+      "description": "The repository's own change event log."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.inspect",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.inspect.json",
+      "description": "Driver, repository version, core tables, and system row counts."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "db.rows",
+      "schema_version": 2,
+      "file": "design-cli/v2/db.rows.json",
+      "description": "One bounded typed non-CONTENT catalog row page; restricted cells are redacted unless exported to a new private file."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "document.describe",
+      "schema_version": 2,
+      "file": "design-cli/v2/document.describe.json",
+      "description": "One document with its typed detail and reverse-usage collections."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "error",
+      "schema_version": 2,
+      "file": "design-cli/v2/error.json",
+      "description": "A failed command, written to standard error. Standard output stays reserved for success."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.describe",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.describe.json",
+      "description": "One standalone object of any describe-only family."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.kinds",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.kinds.json",
+      "description": "The standalone object kinds this CLI can discover."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.list",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.list.json",
+      "description": "Lightweight identities for one standalone object kind."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.search",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.search.json",
+      "description": "Lightweight identities matching a name fragment."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.versions",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.versions.json",
+      "description": "Every stored version of the objects of a versioned kind that carry one name, oldest stored VERSION first within each object."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "object.where-used",
+      "schema_version": 2,
+      "file": "design-cli/v2/object.where-used.json",
+      "description": "One object's direct users and the sections, documents, and applications they reach."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "output.configuration",
+      "schema_version": 2,
+      "file": "design-cli/v2/output.configuration.json",
+      "description": "Output queue/device configuration facts and stored-condition checks for one selected queue, device and report file; complete reports whether this input's values and references resolved, never an Engine readiness certificate."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "schema.describe",
+      "schema_version": 2,
+      "file": "design-cli/v2/schema.describe.json",
+      "description": "The columns of one database table."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "schema.tables",
+      "schema_version": 2,
+      "file": "design-cli/v2/schema.tables.json",
+      "description": "The tables and views in the active profile."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "variable.search",
+      "schema_version": 2,
+      "file": "design-cli/v2/variable.search.json",
+      "description": "Variables matching a name fragment, with their roles."
+    },
+    {
+      "cli": "ccmlens-design",
+      "kind": "version",
+      "schema_version": 2,
+      "file": "design-cli/v2/version.json",
+      "description": "The build that produced the output, mirroring the envelope's generator."
+    },
+    {
+      "cli": "ccmlens-package",
+      "kind": "capabilities",
+      "schema_version": 1,
+      "file": "package-cli/v1/capabilities.json",
+      "description": "The released build, JSON contracts, design.* operations, and package-format support known to this binary. Validated generations are separated from formats that merely decode or parse."
+    },
+    {
+      "cli": "ccmlens-package",
+      "kind": "error",
+      "schema_version": 1,
+      "file": "package-cli/v1/error.json",
+      "description": "A failed run, written to standard error when --format json is requested. Standard output stays reserved for the report or the diff, so a caller piping it into a decoder never receives an error where a payload belongs."
+    },
+    {
+      "cli": "ccmlens-package",
+      "kind": "package_inspection",
+      "schema_version": 1,
+      "file": "package-cli/v1/package-inspection.json",
+      "description": "What a .pub file is, read without committing to parsing it: the container header, the format generation it belongs to and which decoders read that generation, and whether a full report could be produced. It is produced for files this build cannot parse, which is what separates it from a report."
+    },
+    {
+      "cli": "ccmlens-package",
+      "kind": "package_report",
+      "schema_version": 6,
+      "file": "package-cli/v6/package-report.json",
+      "description": "A whole .pub package as this tool's report describes it: the overview, the object inventory, and the limits that applied while it was produced. It is also a comparison input, which is why it carries the digest of the package bytes behind it and the depth it was produced at."
+    },
+    {
+      "cli": "ccmlens-package",
+      "kind": "package_search",
+      "schema_version": 1,
+      "file": "package-cli/v1/package-search.json",
+      "description": "Fields of one .pub package that contain a literal term, in package report object order, one page at a time. Each hit names the object and the report field it matched, and carries a snippet bounded to 160 characters rather than the whole field. An empty hits array means no field matched, not that search is unavailable."
+    },
+    {
+      "cli": "shared",
+      "kind": "design_state",
+      "schema_version": 1,
+      "file": "design-state/v1/design-state.json",
+      "description": "One Exstream design as a comparable state, emitted by both CLIs in the same shape so a repository and a compiled package can be diffed against each other. Objects are paired by oi, which is the same number on both sides: a package catalog row's local id is the database OI it was built from."
+    },
+    {
+      "cli": "shared",
+      "kind": "design_state_diff",
+      "schema_version": 2,
+      "file": "design-state-diff/v2/design-state-diff.json",
+      "description": "The classified differences between two Exstream design states, produced by comparing two design_state documents from either source: a repository, a compiled package, or one of each."
+    }
+  ]
+}
