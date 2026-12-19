@@ -14,7 +14,7 @@ replace github.com/alexbrainman/odbc => github.com/hajekt2/odbc v0.0.0-202610130
 require (
 	github.com/alexbrainman/odbc v0.0.0-20250601004241-49e6b2bc0cf0
 	github.com/go-viper/mapstructure/v2 v2.5.0
-	github.com/microsoft/go-mssqldb v1.11.2
+	github.com/microsoft/go-mssqldb v1.12.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	golang.org/x/sys v0.49.0
