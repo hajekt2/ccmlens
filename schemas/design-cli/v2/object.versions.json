@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/object.versions.json",
+  "title": "ccmlens-design object.versions",
+  "description": "Every stored version of the objects of a versioned kind that carry one name, oldest stored VERSION first within each object.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "description": "The command payload. Every stored version of the objects of a versioned kind that carry one name, oldest stored VERSION first within each object.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/exstream.ObjectVersion"
+      }
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "object.versions"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ObjectRef": {
+      "title": "ObjectRef",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "oi",
+        "role"
+      ]
+    },
+    "exstream.ObjectVersion": {
+      "title": "ObjectVersion",
+      "type": "object",
+      "properties": {
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "display_version",
+        "kind",
+        "name",
+        "oi",
+        "status",
+        "status_label",
+        "version"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.decode-health.json",
+  "title": "ccmlens-design db.decode-health",
+  "description": "Where CONTENT decoding stops, by payload family.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ContentDecodeHealth",
+      "description": "The command payload. Where CONTENT decoding stops, by payload family."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.decode-health"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ContentDecodeHealth": {
+      "title": "ContentDecodeHealth",
+      "type": "object",
+      "properties": {
+        "families": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeHealthFamily"
+          }
+        },
+        "sources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeHealthSource"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeHealthStop"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/exstream.ContentDecodeHealthSummary"
+        },
+        "version_stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeHealthStop"
+          }
+        }
+      },
+      "required": [
+        "families",
+        "sources",
+        "status",
+        "summary"
+      ]
+    },
+    "exstream.ContentDecodeHealthFamily": {
+      "title": "ContentDecodeHealthFamily",
+      "type": "object",
+      "properties": {
+        "component_types": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "family": {
+          "type": "string"
+        },
+        "no_content_rows": {
+          "type": "integer"
+        },
+        "outside_supported_versions": {
+          "type": "integer"
+        },
+        "read_exactly": {
+          "type": "integer"
+        },
+        "reader_registered": {
+          "type": "boolean"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "sources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.ContentDecodeHealthSource"
+          }
+        },
+        "stopped": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "component_types",
+        "family",
+        "no_content_rows",
+        "outside_supported_versions",
+        "read_exactly",
+        "reader_registered",
+        "rows",
+        "sources",
+        "stopped"
+      ]
+    },
+    "exstream.ContentDecodeHealthSource": {
+      "title": "ContentDecodeHealthSource",
+      "type": "object",
+      "properties": {
+        "exists": {
+          "type": "boolean"
+        },
+        "no_content_rows": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "exists",
+        "no_content_rows",
+        "rows",
+        "table"
+      ]
+    },
+    "exstream.ContentDecodeHealthStop": {
+      "title": "ContentDecodeHealthStop",
+      "type": "object",
+      "properties": {
+        "component_types": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "family": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "component_types",
+        "family",
+        "reason",
+        "rows"
+      ]
+    },
+    "exstream.ContentDecodeHealthSummary": {
+      "title": "ContentDecodeHealthSummary",
+      "type": "object",
+      "properties": {
+        "no_content_rows": {
+          "type": "integer"
+        },
+        "outside_supported_versions": {
+          "type": "integer"
+        },
+        "payload_rows": {
+          "type": "integer"
+        },
+        "read_exactly": {
+          "type": "integer"
+        },
+        "registered_reader_rows": {
+          "type": "integer"
+        },
+        "stopped": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "no_content_rows",
+        "outside_supported_versions",
+        "payload_rows",
+        "read_exactly",
+        "registered_reader_rows",
+        "stopped"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.assets.json",
+  "title": "ccmlens-design db.assets",
+  "description": "Standalone original-image and library-component thumbnail resources.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.AssetInventory",
+      "description": "The command payload. Standalone original-image and library-component thumbnail resources."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.assets"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.AssetInventory": {
+      "title": "AssetInventory",
+      "type": "object",
+      "properties": {
+        "driver": {
+          "type": "string"
+        },
+        "tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.AssetTableInventory"
+          }
+        }
+      },
+      "required": [
+        "driver",
+        "tables"
+      ]
+    },
+    "exstream.AssetInventorySummary": {
+      "title": "AssetInventorySummary",
+      "type": "object",
+      "properties": {
+        "duplicate_groups": {
+          "type": "integer"
+        },
+        "duplicate_rows": {
+          "type": "integer"
+        },
+        "payload_rows": {
+          "type": "integer"
+        },
+        "total_bytes": {
+          "type": "integer"
+        },
+        "unique_hashes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "duplicate_groups",
+        "duplicate_rows",
+        "payload_rows",
+        "total_bytes",
+        "unique_hashes"
+      ]
+    },
+    "exstream.AssetLibraryComponent": {
+      "title": "AssetLibraryComponent",
+      "type": "object",
+      "properties": {
+        "component_type": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version_status": {
+          "type": "integer"
+        }
+      }
+    },
+    "exstream.AssetRecord": {
+      "title": "AssetRecord",
+      "type": "object",
+      "properties": {
+        "bits_per_sample": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "can_delete": {
+          "type": "integer"
+        },
+        "components": {
+          "type": "integer"
+        },
+        "data_type": {
+          "type": "integer"
+        },
+        "density_unit": {
+          "type": "string"
+        },
+        "density_x": {
+          "type": "integer"
+        },
+        "density_y": {
+          "type": "integer"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "has_bytes": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "jpeg_process": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "library_component": {
+          "$ref": "#/$defs/exstream.AssetLibraryComponent"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "metadata_reason": {
+          "type": "string"
+        },
+        "metadata_status": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "payload_status": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "stored_height": {
+          "type": "integer"
+        },
+        "stored_width": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bytes",
+        "display_version",
+        "has_bytes",
+        "kind",
+        "metadata_status",
+        "oi",
+        "payload_status",
+        "table",
+        "version"
+      ]
+    },
+    "exstream.AssetTableInventory": {
+      "title": "AssetTableInventory",
+      "type": "object",
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.AssetRecord"
+          }
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "summary": {
+          "$ref": "#/$defs/exstream.AssetInventorySummary"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "exists",
+        "kind",
+        "rows",
+        "summary",
+        "table"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

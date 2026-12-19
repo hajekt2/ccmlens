@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/capabilities.json",
+  "title": "ccmlens-design capabilities",
+  "description": "The build, JSON contracts, design.* operations, and validated repository format coverage.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/cli.Capabilities",
+      "description": "The command payload. The build, JSON contracts, design.* operations, and validated repository format coverage."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "capabilities"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "capability.Contract": {
+      "title": "Contract",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "schema_file": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "schema_file",
+        "schema_version"
+      ]
+    },
+    "capability.Operation": {
+      "title": "Operation",
+      "type": "object",
+      "properties": {
+        "bounds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "output_kinds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bounds",
+        "commands",
+        "coverage",
+        "name",
+        "output_kinds",
+        "support"
+      ]
+    },
+    "cli.Capabilities": {
+      "title": "Capabilities",
+      "type": "object",
+      "properties": {
+        "cli": {
+          "$ref": "#/$defs/version.Info"
+        },
+        "contracts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/capability.Contract"
+          }
+        },
+        "format_coverage": {
+          "$ref": "#/$defs/cli.DesignFormatCoverage"
+        },
+        "operations": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/capability.Operation"
+          }
+        }
+      },
+      "required": [
+        "cli",
+        "contracts",
+        "format_coverage",
+        "operations"
+      ]
+    },
+    "cli.DesignFormatCoverage": {
+      "title": "DesignFormatCoverage",
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "other_repository_versions": {
+          "type": "string"
+        },
+        "validated_repository_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "other_repository_versions",
+        "validated_repository_version"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/package-cli/v1/error.json",
+  "title": "ccmlens-package error",
+  "description": "A failed run, written to standard error when --format json is requested. Standard output stays reserved for the report or the diff, so a caller piping it into a decoder never receives an error where a payload belongs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/package/command-reference.md for the full contract.",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "error"
+    },
+    "message": {
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 1
+    },
+    "tool_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "category",
+    "exit_code",
+    "kind",
+    "message",
+    "schema_version",
+    "tool_version"
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/content.encoding-check.json",
+  "title": "ccmlens-design content.encoding-check",
+  "description": "Decoded text checked against a target character encoding.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ContentEncodingCheckResult",
+      "description": "The command payload. Decoded text checked against a target character encoding."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "content.encoding-check"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ContentEncodingCheckResult": {
+      "title": "ContentEncodingCheckResult",
+      "type": "object",
+      "properties": {
+        "accounting": {
+          "$ref": "#/$defs/exstream.ContentPayloadAccounting"
+        },
+        "application": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "characters_checked": {
+          "type": "integer"
+        },
+        "checked_coverage": {
+          "type": "number"
+        },
+        "distinct_characters": {
+          "type": "integer"
+        },
+        "encoding": {
+          "$ref": "#/$defs/exstream.EncodingCoverage"
+        },
+        "encoding_name": {
+          "type": "string"
+        },
+        "encoding_oi": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "text_items": {
+          "type": "integer"
+        },
+        "unmappable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.UnmappableCharacter"
+          }
+        },
+        "unmappable_occurrences": {
+          "type": "integer"
+        },
+        "unmappable_omitted": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accounting",
+        "application",
+        "characters_checked",
+        "checked_coverage",
+        "distinct_characters",
+        "mode",
+        "status",
+        "text_items",
+        "unmappable_occurrences"
+      ]
+    },
+    "exstream.ContentObjectLocation": {
+      "title": "ContentObjectLocation",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "oi",
+        "seq",
+        "version"
+      ]
+    },
+    "exstream.ContentPayloadAccounting": {
+      "title": "ContentPayloadAccounting",
+      "type": "object",
+      "properties": {
+        "decoded": {
+          "type": "integer"
+        },
+        "decoded_no_text": {
+          "type": "integer"
+        },
+        "partial": {
+          "type": "integer"
+        },
+        "payload_rows": {
+          "type": "integer"
+        },
+        "unknown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "decoded",
+        "decoded_no_text",
+        "partial",
+        "payload_rows",
+        "unknown"
+      ]
+    },
+    "exstream.ContentTextLocation": {
+      "title": "ContentTextLocation",
+      "type": "object",
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "document": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "function": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "library_components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentObjectLocation"
+          }
+        },
+        "message": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "owner_kind": {
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "paragraph": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "rule": {
+          "$ref": "#/$defs/exstream.ContentObjectLocation"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ContentObjectLocation"
+          }
+        }
+      },
+      "required": [
+        "application",
+        "owner_kind"
+      ]
+    },
+    "exstream.EncodingCheckpoint": {
+      "title": "EncodingCheckpoint",
+      "type": "object",
+      "properties": {
+        "covered": {
+          "type": "boolean"
+        },
+        "first": {
+          "type": "string"
+        },
+        "last": {
+          "type": "string"
+        },
+        "mapped": {
+          "type": "integer"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_omitted": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "covered",
+        "first",
+        "last",
+        "mapped",
+        "name",
+        "total"
+      ]
+    },
+    "exstream.EncodingCoverage": {
+      "title": "EncodingCoverage",
+      "type": "object",
+      "properties": {
+        "base_encoding": {
+          "type": "string"
+        },
+        "base_encoding_oi": {
+          "type": "integer"
+        },
+        "bytes_per_character": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.EncodingCheckpoint"
+          }
+        },
+        "converter_type": {
+          "type": "string"
+        },
+        "converter_type_code": {
+          "type": "string"
+        },
+        "encoding_type_code": {
+          "type": "string"
+        },
+        "mapped_characters": {
+          "type": "integer"
+        },
+        "max_bytes_per_character": {
+          "type": "integer"
+        },
+        "min_bytes_per_character": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "substitution_bytes": {
+          "type": "string"
+        },
+        "substitution_text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "exstream.UnmappableCharacter": {
+      "title": "UnmappableCharacter",
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string"
+        },
+        "code_point": {
+          "type": "string"
+        },
+        "first_seen": {
+          "$ref": "#/$defs/exstream.ContentTextLocation"
+        },
+        "occurrences": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code_point",
+        "first_seen",
+        "occurrences"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

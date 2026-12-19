@@ -1,0 +1,763 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-state-diff/v2/design-state-diff.json",
+  "title": "Exstream design state diff",
+  "description": "The classified differences between two Exstream design states, produced by comparing two design_state documents from either source: a repository, a compiled package, or one of each.\n\nRead summary.verdict before anything else. no-differences-found is the only value that may be read as agreement, because it requires every achievable field to have been possible and no contract field family to have gone entirely unobserved. Exact package byte identity is the exception to the field-family condition: it proves agreement independently of what the shared projection omits. Fields outside the participating sources' expressive boundary remain outside the achievable denominator. no-differences-among-comparable-fields means nothing differed among the fields that could be compared and some could not, which is a statement about that fraction and not about the design; nothing-comparable means the result says nothing about the design at all. summary.comparability reports both the achievable denominator, which excludes only not-in-source rows, and the contract-total denominator, while limits says in prose what held the comparison back.\n\nlineage and population are the caller's own judgements, recorded here because both change the answer and nothing in either input document settles them. lineage says whether an oi names the same object on both sides, which holds within one repository lineage - a database and the packages built from it - and not across unrelated repositories. population says whether an object only one side holds is a difference or was merely never in the other document's scope.\n\nEvery collection has one documented order, so the same pair of documents always produces a byte-identical result.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/design-state-contract.md for the vocabulary the compared documents are written in.",
+  "type": "object",
+  "properties": {
+    "depth": {
+      "type": "string"
+    },
+    "findings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/statediff.Finding"
+      }
+    },
+    "kind": {
+      "description": "Names the document, so a stored file is identified rather than inferred from the fields present.",
+      "type": "string",
+      "const": "design_state_diff"
+    },
+    "left": {
+      "$ref": "#/$defs/statediff.Side"
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lineage": {
+      "description": "The caller's judgement about whether an oi names the same object in both documents. Nothing in either document settles it, so it is recorded rather than derived.",
+      "type": "string",
+      "enum": [
+        "same-lineage",
+        "unrelated-lineage"
+      ]
+    },
+    "pairing_rule": {
+      "description": "The rule set this comparison paired under, which follows from lineage.",
+      "type": "string",
+      "enum": [
+        "identity_then_name",
+        "name"
+      ]
+    },
+    "population": {
+      "description": "The caller's judgement about whether an object only one side holds is a difference or was outside the other document's scope.",
+      "type": "string",
+      "enum": [
+        "same-population",
+        "intersecting-populations"
+      ]
+    },
+    "population_report": {
+      "$ref": "#/$defs/statediff.PopulationReport"
+    },
+    "right": {
+      "$ref": "#/$defs/statediff.Side"
+    },
+    "schema_version": {
+      "description": "The compatibility boundary for this document. A reader must refuse a version it does not know.",
+      "type": "integer",
+      "const": 2
+    },
+    "subject_changes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/statediff.changeJSON"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/statediff.Summary"
+    }
+  },
+  "required": [
+    "depth",
+    "findings",
+    "kind",
+    "left",
+    "lineage",
+    "pairing_rule",
+    "population",
+    "population_report",
+    "right",
+    "schema_version",
+    "subject_changes",
+    "summary"
+  ],
+  "$defs": {
+    "designstate.FormatGeneration": {
+      "title": "FormatGeneration",
+      "type": "object",
+      "properties": {
+        "design_manager_version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "support"
+      ]
+    },
+    "designstate.Identity": {
+      "title": "Identity",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "object_type"
+      ]
+    },
+    "designstate.PackageBuild": {
+      "title": "PackageBuild",
+      "type": "object",
+      "properties": {
+        "as_of_date": {
+          "type": "string"
+        },
+        "created_by": {
+          "type": "string"
+        },
+        "creation_date": {
+          "type": "string"
+        },
+        "object_version": {
+          "type": "string"
+        }
+      }
+    },
+    "designstate.PathElement": {
+      "title": "PathElement",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "object_type"
+      ]
+    },
+    "designstate.Source": {
+      "title": "Source",
+      "type": "object",
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/designstate.PackageBuild"
+        },
+        "dialect": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "format_generation": {
+          "$ref": "#/$defs/designstate.FormatGeneration"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "statediff.Comparability": {
+      "title": "Comparability",
+      "type": "object",
+      "properties": {
+        "achievable_field_coverage_percent": {
+          "type": "integer"
+        },
+        "achievable_fields": {
+          "type": "integer"
+        },
+        "compared_fields": {
+          "type": "integer"
+        },
+        "compared_objects": {
+          "type": "integer"
+        },
+        "contract_total_fields": {
+          "type": "integer"
+        },
+        "field_coverage_percent": {
+          "type": "integer"
+        },
+        "fields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/statediff.FieldCoverage"
+          }
+        },
+        "not_comparable_fields": {
+          "type": "integer"
+        },
+        "not_comparable_objects": {
+          "type": "integer"
+        },
+        "object_coverage_percent": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "achievable_field_coverage_percent",
+        "achievable_fields",
+        "compared_fields",
+        "compared_objects",
+        "contract_total_fields",
+        "field_coverage_percent",
+        "fields",
+        "not_comparable_fields",
+        "not_comparable_objects",
+        "object_coverage_percent"
+      ]
+    },
+    "statediff.Delta": {
+      "title": "Delta",
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "integer"
+        },
+        "changed": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "left_absent": {
+          "type": "boolean"
+        },
+        "left_count": {
+          "type": "integer"
+        },
+        "ops": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/statediff.DeltaOp"
+          }
+        },
+        "removed": {
+          "type": "integer"
+        },
+        "right_absent": {
+          "type": "boolean"
+        },
+        "right_count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "added",
+        "changed",
+        "kind",
+        "left_count",
+        "ops",
+        "removed",
+        "right_count"
+      ]
+    },
+    "statediff.DeltaOp": {
+      "title": "DeltaOp",
+      "type": "object",
+      "properties": {
+        "box": {
+          "type": "integer"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statediff.changeJSON"
+          }
+        },
+        "count": {
+          "type": "integer"
+        },
+        "left_index": {
+          "type": "integer"
+        },
+        "op": {
+          "type": "string"
+        },
+        "right_index": {
+          "type": "integer"
+        },
+        "value": {}
+      },
+      "required": [
+        "op"
+      ]
+    },
+    "statediff.FieldCoverage": {
+      "title": "FieldCoverage",
+      "type": "object",
+      "properties": {
+        "changed": {
+          "type": "integer"
+        },
+        "compared": {
+          "type": "integer"
+        },
+        "field": {
+          "type": "string"
+        },
+        "not_comparable": {
+          "type": "integer"
+        },
+        "not_comparable_both": {
+          "type": "integer"
+        },
+        "not_comparable_by_rule": {
+          "type": "integer"
+        },
+        "not_comparable_left": {
+          "type": "integer"
+        },
+        "not_comparable_right": {
+          "type": "integer"
+        },
+        "not_in_source": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed",
+        "compared",
+        "field",
+        "not_comparable",
+        "not_comparable_both",
+        "not_comparable_by_rule",
+        "not_comparable_left",
+        "not_comparable_right",
+        "not_in_source"
+      ]
+    },
+    "statediff.Finding": {
+      "title": "Finding",
+      "type": "object",
+      "properties": {
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statediff.changeJSON"
+          }
+        },
+        "classification": {
+          "description": "What this object's comparison produced. not-comparable means no field of it could be compared at all, and is never collapsed into unchanged.",
+          "type": "string",
+          "enum": [
+            "added",
+            "removed",
+            "moved",
+            "property-changed",
+            "content-changed",
+            "unchanged",
+            "not-comparable"
+          ]
+        },
+        "compared_fields": {
+          "type": "integer"
+        },
+        "left_count": {
+          "type": "integer"
+        },
+        "left_name": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "not_comparable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statediff.NotComparableField"
+          }
+        },
+        "not_comparable_fields": {
+          "type": "integer"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "paired_by": {
+          "description": "How this pair was formed: by the contract's primary key (object_type, oi), or by object type and name.",
+          "type": "string",
+          "enum": [
+            "identity",
+            "name"
+          ]
+        },
+        "placements": {
+          "$ref": "#/$defs/statediff.Placements"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "right_count": {
+          "type": "integer"
+        },
+        "side": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "classification",
+        "compared_fields",
+        "name",
+        "not_comparable_fields",
+        "object_type"
+      ]
+    },
+    "statediff.NotComparableField": {
+      "title": "NotComparableField",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "left_state": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "right_state": {
+          "type": "string"
+        },
+        "side": {
+          "description": "Which document declared the field unavailable. comparison is the engine's own refusal rather than a producer's limit.",
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "both",
+            "comparison"
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "left_state",
+        "right_state",
+        "side"
+      ]
+    },
+    "statediff.Placement": {
+      "title": "Placement",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer"
+        },
+        "path": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/designstate.PathElement"
+          }
+        }
+      },
+      "required": [
+        "order",
+        "path"
+      ]
+    },
+    "statediff.Placements": {
+      "title": "Placements",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "paths": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/statediff.Placement"
+          }
+        },
+        "side": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "paths",
+        "side"
+      ]
+    },
+    "statediff.PopulationCount": {
+      "title": "PopulationCount",
+      "type": "object",
+      "properties": {
+        "left_only": {
+          "type": "integer"
+        },
+        "not_in_source": {
+          "type": "integer"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "right_only": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "left_only",
+        "object_type",
+        "right_only"
+      ]
+    },
+    "statediff.PopulationReport": {
+      "title": "PopulationReport",
+      "type": "object",
+      "properties": {
+        "by_object_type": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statediff.PopulationCount"
+          }
+        },
+        "left_objects": {
+          "type": "integer"
+        },
+        "left_only": {
+          "type": "integer"
+        },
+        "left_only_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.Identity"
+          }
+        },
+        "mode": {
+          "description": "The population judgement this report was produced under.",
+          "type": "string",
+          "enum": [
+            "same-population",
+            "intersecting-populations"
+          ]
+        },
+        "not_in_source": {
+          "type": "integer"
+        },
+        "paired": {
+          "type": "integer"
+        },
+        "right_objects": {
+          "type": "integer"
+        },
+        "right_only": {
+          "type": "integer"
+        },
+        "right_only_objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/designstate.Identity"
+          }
+        }
+      },
+      "required": [
+        "left_objects",
+        "left_only",
+        "mode",
+        "paired",
+        "right_objects",
+        "right_only"
+      ]
+    },
+    "statediff.Side": {
+      "title": "Side",
+      "type": "object",
+      "properties": {
+        "coverage": {
+          "type": "string"
+        },
+        "depth": {
+          "type": "string"
+        },
+        "node_count": {
+          "type": "integer"
+        },
+        "object_count": {
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/designstate.Source"
+        },
+        "subject": {
+          "$ref": "#/$defs/designstate.Identity"
+        },
+        "tool_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "coverage",
+        "depth",
+        "node_count",
+        "object_count",
+        "source",
+        "subject"
+      ]
+    },
+    "statediff.Summary": {
+      "title": "Summary",
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "integer"
+        },
+        "comparability": {
+          "$ref": "#/$defs/statediff.Comparability"
+        },
+        "content_changed": {
+          "type": "integer"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "moved": {
+          "type": "integer"
+        },
+        "not_comparable": {
+          "type": "integer"
+        },
+        "out_of_population": {
+          "type": "integer"
+        },
+        "property_changed": {
+          "type": "integer"
+        },
+        "removed": {
+          "type": "integer"
+        },
+        "unchanged": {
+          "type": "integer"
+        },
+        "verdict": {
+          "description": "The one-line answer. Only no-differences-found may be read as agreement: it requires every achievable field to have been compared and no contract field family to have gone entirely unobserved, unless exact package byte identity independently proves agreement. Fields outside the participating sources' expressive boundary remain outside the achievable denominator.",
+          "type": "string",
+          "enum": [
+            "differences-found",
+            "no-differences-found",
+            "no-differences-among-comparable-fields",
+            "nothing-comparable"
+          ]
+        }
+      },
+      "required": [
+        "added",
+        "comparability",
+        "content_changed",
+        "headline",
+        "moved",
+        "not_comparable",
+        "out_of_population",
+        "property_changed",
+        "removed",
+        "unchanged",
+        "verdict"
+      ]
+    },
+    "statediff.changeJSON": {
+      "title": "changeJSON",
+      "type": "object",
+      "properties": {
+        "delta": {
+          "$ref": "#/$defs/statediff.Delta"
+        },
+        "field": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "left": {},
+        "right": {}
+      },
+      "required": [
+        "field"
+      ]
+    }
+  }
+}

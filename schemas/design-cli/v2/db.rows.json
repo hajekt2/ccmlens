@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.rows.json",
+  "title": "ccmlens-design db.rows",
+  "description": "One bounded typed non-CONTENT catalog row page; restricted cells are redacted unless exported to a new private file.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/cli.CatalogRowsExport",
+      "description": "The command payload. One bounded typed non-CONTENT catalog row page; restricted cells are redacted unless exported to a new private file."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.rows"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "cli.CatalogRowsExport": {
+      "title": "CatalogRowsExport",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "catalog_version": {
+          "type": "string"
+        },
+        "columns": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/cli.catalogRowsColumn"
+          }
+        },
+        "consistency": {
+          "type": "string"
+        },
+        "lossless": {
+          "type": "boolean"
+        },
+        "page": {
+          "$ref": "#/$defs/cli.catalogRowsPaging"
+        },
+        "primary_key": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/cli.catalogRowsCell"
+            }
+          }
+        },
+        "schema_hash": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend",
+        "catalog_version",
+        "columns",
+        "consistency",
+        "lossless",
+        "page",
+        "primary_key",
+        "rows",
+        "schema_hash",
+        "selector",
+        "table"
+      ]
+    },
+    "cli.catalogRowsCalendar": {
+      "title": "catalogRowsCalendar",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "integer"
+        },
+        "hour": {
+          "type": "integer"
+        },
+        "minute": {
+          "type": "integer"
+        },
+        "month": {
+          "type": "integer"
+        },
+        "nanosecond": {
+          "type": "integer"
+        },
+        "second": {
+          "type": "integer"
+        },
+        "year": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "hour",
+        "minute",
+        "month",
+        "nanosecond",
+        "second",
+        "year"
+      ]
+    },
+    "cli.catalogRowsCell": {
+      "title": "catalogRowsCell",
+      "type": "object",
+      "properties": {
+        "base64": {
+          "type": "string"
+        },
+        "boolean": {
+          "type": "boolean"
+        },
+        "byte_length": {
+          "type": "integer"
+        },
+        "calendar": {
+          "$ref": "#/$defs/cli.catalogRowsCalendar"
+        },
+        "integer": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "real_bits": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "storage_integer": {
+          "type": "integer"
+        },
+        "storage_text": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "state"
+      ]
+    },
+    "cli.catalogRowsColumn": {
+      "title": "catalogRowsColumn",
+      "type": "object",
+      "properties": {
+        "availability": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "availability",
+        "kind",
+        "name",
+        "width"
+      ]
+    },
+    "cli.catalogRowsContinuation": {
+      "title": "catalogRowsContinuation",
+      "type": "object",
+      "properties": {
+        "after_key": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/cli.catalogRowsKeyCell"
+          }
+        },
+        "catalog_version": {
+          "type": "string"
+        },
+        "format_version": {
+          "type": "integer"
+        },
+        "include_sensitive": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/cli.catalogRowsKeyCell"
+          }
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "max_cell_bytes": {
+          "type": "integer"
+        },
+        "max_page_bytes": {
+          "type": "integer"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "schema_hash": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/database.TargetDescriptor"
+        }
+      },
+      "required": [
+        "after_key",
+        "catalog_version",
+        "format_version",
+        "include_sensitive",
+        "key",
+        "limit",
+        "max_cell_bytes",
+        "max_page_bytes",
+        "schema",
+        "schema_hash",
+        "selector",
+        "table",
+        "target"
+      ]
+    },
+    "cli.catalogRowsKeyCell": {
+      "title": "catalogRowsKeyCell",
+      "type": "object",
+      "properties": {
+        "calendar": {
+          "$ref": "#/$defs/cli.catalogRowsCalendar"
+        },
+        "column": {
+          "type": "string"
+        },
+        "integer": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "storage_text": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "kind"
+      ]
+    },
+    "cli.catalogRowsPaging": {
+      "title": "catalogRowsPaging",
+      "type": "object",
+      "properties": {
+        "continuation": {
+          "type": "string"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "max_cell_bytes": {
+          "type": "integer"
+        },
+        "max_page_bytes": {
+          "type": "integer"
+        },
+        "next_after_key": {
+          "$ref": "#/$defs/cli.catalogRowsContinuation"
+        }
+      },
+      "required": [
+        "has_more",
+        "limit",
+        "max_cell_bytes",
+        "max_page_bytes"
+      ]
+    },
+    "database.TargetDescriptor": {
+      "title": "TargetDescriptor",
+      "type": "object",
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "coordinates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "file_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

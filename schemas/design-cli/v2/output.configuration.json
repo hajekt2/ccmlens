@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/output.configuration.json",
+  "title": "ccmlens-design output.configuration",
+  "description": "Output queue/device configuration facts and stored-condition checks for one selected queue, device and report file; complete reports whether this input's values and references resolved, never an Engine readiness certificate.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/designmodel.OutputConfiguration",
+      "description": "The command payload. Output queue/device configuration facts and stored-condition checks for one selected queue, device and report file; complete reports whether this input's values and references resolved, never an Engine readiness certificate."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "output.configuration"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "designmodel.OutputConfiguration": {
+      "title": "OutputConfiguration",
+      "type": "object",
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "device": {
+          "$ref": "#/$defs/designmodel.OutputDeviceConfiguration"
+        },
+        "findings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/designmodel.OutputConfigurationFinding"
+          }
+        },
+        "mode": {
+          "type": "string"
+        },
+        "queue": {
+          "$ref": "#/$defs/designmodel.OutputQueueConfiguration"
+        },
+        "report_file_type": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "support": {
+          "type": "string"
+        },
+        "unknowns": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "complete",
+        "findings",
+        "mode",
+        "support",
+        "unknowns"
+      ]
+    },
+    "designmodel.OutputConfigurationFinding": {
+      "title": "OutputConfigurationFinding",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "evidence",
+        "field",
+        "message"
+      ]
+    },
+    "designmodel.OutputConfigurationIdentity": {
+      "title": "OutputConfigurationIdentity",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationText"
+        },
+        "oi": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "version": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        }
+      },
+      "required": [
+        "name",
+        "oi",
+        "version"
+      ]
+    },
+    "designmodel.OutputConfigurationNumber": {
+      "title": "OutputConfigurationNumber",
+      "type": "object",
+      "properties": {
+        "effective": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "state": {
+          "type": "string"
+        },
+        "stored": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "effective",
+        "state",
+        "value"
+      ]
+    },
+    "designmodel.OutputConfigurationText": {
+      "title": "OutputConfigurationText",
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "value"
+      ]
+    },
+    "designmodel.OutputDeviceConfiguration": {
+      "title": "OutputDeviceConfiguration",
+      "type": "object",
+      "properties": {
+        "color_type": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "identity": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationIdentity"
+        },
+        "image_type": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "pdl_type": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "resolution": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "simplex_duplex": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "y_resolution": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        }
+      },
+      "required": [
+        "color_type",
+        "identity",
+        "image_type",
+        "pdl_type",
+        "resolution",
+        "simplex_duplex",
+        "y_resolution"
+      ]
+    },
+    "designmodel.OutputQueueConfiguration": {
+      "title": "OutputQueueConfiguration",
+      "type": "object",
+      "properties": {
+        "disable_print": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationText"
+        },
+        "file_spec": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationText"
+        },
+        "filename_variable_oi": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "identity": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationIdentity"
+        },
+        "local_file": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationText"
+        },
+        "mup_use": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "printer_oi": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "queue_type": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "report_file_oi": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        },
+        "sequential_ns_mup": {
+          "$ref": "#/$defs/designmodel.OutputConfigurationNumber"
+        }
+      },
+      "required": [
+        "disable_print",
+        "file_spec",
+        "filename_variable_oi",
+        "identity",
+        "local_file",
+        "mup_use",
+        "printer_oi",
+        "queue_type",
+        "report_file_oi",
+        "sequential_ns_mup"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

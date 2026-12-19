@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/object.where-used.json",
+  "title": "ccmlens-design object.where-used",
+  "description": "One object's direct users and the sections, documents, and applications they reach.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.WhereUsed",
+      "description": "The command payload. One object's direct users and the sections, documents, and applications they reach."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "object.where-used"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ObjectRef": {
+      "title": "ObjectRef",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "oi",
+        "role"
+      ]
+    },
+    "exstream.WhereUsed": {
+      "title": "WhereUsed",
+      "type": "object",
+      "properties": {
+        "data_field": {
+          "$ref": "#/$defs/exstream.WhereUsedDataField"
+        },
+        "direct": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.WhereUsedUse"
+          }
+        },
+        "impact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.WhereUsedUse"
+          }
+        },
+        "kind": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "object": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "summary": {
+          "$ref": "#/$defs/exstream.WhereUsedSummary"
+        },
+        "table": {
+          "type": "string"
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.WhereUsedUnknown"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "mode",
+        "object",
+        "summary",
+        "table"
+      ]
+    },
+    "exstream.WhereUsedDataField": {
+      "title": "WhereUsedDataField",
+      "type": "object",
+      "properties": {
+        "data_file": {
+          "type": "string"
+        },
+        "data_file_oi": {
+          "type": "integer"
+        },
+        "data_file_version": {
+          "type": "integer"
+        },
+        "format_type": {
+          "type": "string"
+        },
+        "layout_path": {
+          "type": "string"
+        },
+        "length": {
+          "type": "string"
+        },
+        "logical_path": {
+          "type": "string"
+        },
+        "node_type": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "string"
+        },
+        "record_num": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "tag_name": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "string"
+        }
+      }
+    },
+    "exstream.WhereUsedStep": {
+      "title": "WhereUsedStep",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "oi"
+      ]
+    },
+    "exstream.WhereUsedSummary": {
+      "title": "WhereUsedSummary",
+      "type": "object",
+      "properties": {
+        "applications": {
+          "type": "integer"
+        },
+        "direct": {
+          "description": "The number of distinct used-by entries the walk reached, so it can exceed the length of the printed direct list when that list stops at the bound; truncated says a list was cut.",
+          "type": "integer"
+        },
+        "documents": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "applications",
+        "direct",
+        "documents",
+        "sections",
+        "truncated"
+      ]
+    },
+    "exstream.WhereUsedUnknown": {
+      "title": "WhereUsedUnknown",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason",
+        "role"
+      ]
+    },
+    "exstream.WhereUsedUse": {
+      "title": "WhereUsedUse",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.WhereUsedStep"
+          }
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "oi",
+        "role"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

@@ -1,0 +1,881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/app.describe.json",
+  "title": "ccmlens-design app.describe",
+  "description": "One application with its typed detail and reverse-usage collections.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.ApplicationDescription",
+      "description": "The command payload. One application with its typed detail and reverse-usage collections."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "app.describe"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ApplicationBarcodePrefix": {
+      "title": "ApplicationBarcodePrefix",
+      "type": "object",
+      "properties": {
+        "container_label": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "output_device": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "is_default",
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationDescription": {
+      "title": "ApplicationDescription",
+      "type": "object",
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/exstream.ApplicationProperties"
+        },
+        "application_variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationVariable"
+          }
+        },
+        "author_views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationViewRef"
+          }
+        },
+        "barcode_prefixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationBarcodePrefix"
+          }
+        },
+        "campaigns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "data_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "included_applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "included_by_applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationRef"
+          }
+        },
+        "interactive_views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationViewRef"
+          }
+        },
+        "lifecycle_findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "metadata_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "metadata_variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "mode": {
+          "type": "string"
+        },
+        "output_queues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "paper_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "search_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ApplicationSearchKey"
+          }
+        },
+        "style_sheets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.GraphObject"
+          }
+        },
+        "variable_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ObjectRef"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "application",
+        "mode"
+      ]
+    },
+    "exstream.ApplicationProperties": {
+      "title": "ApplicationProperties",
+      "type": "object",
+      "properties": {
+        "allow_must_go": {
+          "type": "string"
+        },
+        "allow_must_go_label": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "banner_counting": {
+          "type": "string"
+        },
+        "banner_counting_label": {
+          "type": "string"
+        },
+        "body_bold": {
+          "type": "string"
+        },
+        "body_italic": {
+          "type": "string"
+        },
+        "body_size": {
+          "type": "string"
+        },
+        "break_type": {
+          "type": "string"
+        },
+        "break_type_label": {
+          "type": "string"
+        },
+        "bsig_history": {
+          "type": "string"
+        },
+        "bsig_history_label": {
+          "type": "string"
+        },
+        "bsig_on_menu": {
+          "type": "string"
+        },
+        "bsig_on_menu_label": {
+          "type": "string"
+        },
+        "campaign_ascending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "campaign_sorts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cas_template_id": {
+          "type": "string"
+        },
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "default_form_field_oi": {
+          "type": "string"
+        },
+        "default_publish_file": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "document_footnotes": {
+          "type": "string"
+        },
+        "document_footnotes_label": {
+          "type": "string"
+        },
+        "document_source": {
+          "type": "string"
+        },
+        "document_source_label": {
+          "type": "string"
+        },
+        "duplicate_footnotes": {
+          "type": "string"
+        },
+        "duplicate_footnotes_label": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "edit_count": {
+          "type": "string"
+        },
+        "edit_created_by": {
+          "type": "string"
+        },
+        "edit_edited_by": {
+          "type": "string"
+        },
+        "einsert_vars": {
+          "type": "string"
+        },
+        "einsert_vars_label": {
+          "type": "string"
+        },
+        "end_tags_revert": {
+          "type": "string"
+        },
+        "end_tags_revert_label": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "footnote_font_name": {
+          "type": "string"
+        },
+        "id_bold": {
+          "type": "string"
+        },
+        "id_italic": {
+          "type": "string"
+        },
+        "id_size": {
+          "type": "string"
+        },
+        "last_edited": {
+          "type": "string"
+        },
+        "last_publish_profile_oi": {
+          "type": "string"
+        },
+        "last_published": {
+          "type": "string"
+        },
+        "ld_packaging": {
+          "type": "string"
+        },
+        "ld_packaging_label": {
+          "type": "string"
+        },
+        "live_iv_document_oi": {
+          "type": "string"
+        },
+        "locale_name": {
+          "type": "string"
+        },
+        "locale_oi": {
+          "type": "string"
+        },
+        "max_added_pages": {
+          "type": "string"
+        },
+        "max_pages": {
+          "type": "string"
+        },
+        "max_weight_amount": {
+          "type": "string"
+        },
+        "max_weight_unit": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "package_all_chars": {
+          "type": "string"
+        },
+        "package_all_chars_label": {
+          "type": "string"
+        },
+        "page_count_method": {
+          "type": "string"
+        },
+        "page_count_method_label": {
+          "type": "string"
+        },
+        "published_by": {
+          "type": "string"
+        },
+        "published_by_oi": {
+          "type": "string"
+        },
+        "quickfix_status": {
+          "type": "string"
+        },
+        "quickfix_status_label": {
+          "type": "string"
+        },
+        "quickfix_version": {
+          "type": "string"
+        },
+        "ref_bold": {
+          "type": "string"
+        },
+        "ref_italic": {
+          "type": "string"
+        },
+        "ref_size": {
+          "type": "string"
+        },
+        "resource_pack_oi": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "submitted": {
+          "type": "string"
+        },
+        "submitted_by": {
+          "type": "string"
+        },
+        "tagged_text_oi": {
+          "type": "string"
+        },
+        "target_flow": {
+          "type": "string"
+        },
+        "target_flow_label": {
+          "type": "string"
+        },
+        "tc_preview_pointer": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "tc_preview_pointer_name": {
+          "type": "string"
+        },
+        "tc_preview_pointer_oi": {
+          "type": "string"
+        },
+        "use_first_queue": {
+          "type": "string"
+        },
+        "use_first_queue_label": {
+          "type": "string"
+        },
+        "variable_ois": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "integer"
+        },
+        "version_description": {
+          "type": "string"
+        },
+        "weight_breaks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight_units": {
+          "type": "string"
+        },
+        "weight_units_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_version",
+        "name",
+        "oi",
+        "status",
+        "status_label",
+        "version"
+      ]
+    },
+    "exstream.ApplicationRef": {
+      "title": "ApplicationRef",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "oi",
+        "seq",
+        "status",
+        "version"
+      ]
+    },
+    "exstream.ApplicationSearchKey": {
+      "title": "ApplicationSearchKey",
+      "type": "object",
+      "properties": {
+        "dxf_element": {
+          "type": "string"
+        },
+        "include_banners": {
+          "type": "boolean"
+        },
+        "key_type": {
+          "type": "string"
+        },
+        "key_type_code": {
+          "type": "string"
+        },
+        "library_search_key": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "method": {
+          "type": "string"
+        },
+        "method_code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "not_create_empty": {
+          "type": "boolean"
+        },
+        "output_queue": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "page": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "pdl": {
+          "type": "string"
+        },
+        "pdl_code": {
+          "type": "string"
+        },
+        "placement": {
+          "type": "string"
+        },
+        "placement_code": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "static_value": {
+          "type": "string"
+        },
+        "timing": {
+          "type": "string"
+        },
+        "timing_code": {
+          "type": "string"
+        },
+        "variable": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "where_include": {
+          "type": "string"
+        },
+        "where_include_code": {
+          "type": "string"
+        },
+        "which_pages": {
+          "type": "string"
+        },
+        "which_pages_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "include_banners",
+        "not_create_empty",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationVariable": {
+      "title": "ApplicationVariable",
+      "type": "object",
+      "properties": {
+        "calculation": {
+          "type": "string"
+        },
+        "calculation_code": {
+          "type": "string"
+        },
+        "compute_time": {
+          "type": "string"
+        },
+        "compute_time_code": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "folder": {
+          "$ref": "#/$defs/exstream.ObjectRef"
+        },
+        "folder_oi": {
+          "type": "string"
+        },
+        "folder_path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "post_sort": {
+          "type": "string"
+        },
+        "post_sort_code": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ApplicationViewRef": {
+      "title": "ApplicationViewRef",
+      "type": "object",
+      "properties": {
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "output_name": {
+          "type": "string"
+        },
+        "output_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "target_kind": {
+          "type": "string"
+        },
+        "target_table": {
+          "type": "string"
+        },
+        "type_code": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "is_default",
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.GraphObject": {
+      "title": "GraphObject",
+      "type": "object",
+      "properties": {
+        "checkout_status": {
+          "type": "string"
+        },
+        "checkout_user": {
+          "type": "string"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "file_format": {
+          "type": "string"
+        },
+        "file_format_code": {
+          "type": "string"
+        },
+        "layout_rows": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "page_count": {
+          "type": "integer"
+        },
+        "printer_name": {
+          "type": "string"
+        },
+        "printer_oi": {
+          "type": "string"
+        },
+        "ref_oi": {
+          "type": "integer"
+        },
+        "section_count": {
+          "type": "integer"
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref_oi",
+        "seq"
+      ]
+    },
+    "exstream.ObjectRef": {
+      "title": "ObjectRef",
+      "type": "object",
+      "properties": {
+        "approved_version_missing": {
+          "type": "boolean"
+        },
+        "display_version": {
+          "type": "string"
+        },
+        "dxf_element": {
+          "type": "string"
+        },
+        "dxf_reference": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "oi",
+        "role"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

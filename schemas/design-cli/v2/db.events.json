@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.events.json",
+  "title": "ccmlens-design db.events",
+  "description": "The repository's own change event log.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.EventLog",
+      "description": "The command payload. The repository's own change event log."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.events"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.EventLog": {
+      "title": "EventLog",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.EventLogEntry"
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entries",
+        "rows",
+        "status"
+      ]
+    },
+    "exstream.EventLogEntry": {
+      "title": "EventLogEntry",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "detail_bytes": {
+          "type": "integer"
+        },
+        "details": {
+          "$ref": "#/$defs/exstream.Reported-string-"
+        },
+        "ended_at": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "event_id_status": {
+          "type": "integer"
+        },
+        "event_type": {
+          "type": "integer"
+        },
+        "oi": {
+          "type": "integer"
+        },
+        "product": {
+          "type": "integer"
+        },
+        "product_user": {
+          "type": "string"
+        },
+        "program": {
+          "type": "integer"
+        },
+        "program_label": {
+          "type": "string"
+        },
+        "program_version": {
+          "type": "integer"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "windows_user": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_type",
+        "oi"
+      ]
+    },
+    "exstream.Reported-string-": {
+      "title": "Reported[string]",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

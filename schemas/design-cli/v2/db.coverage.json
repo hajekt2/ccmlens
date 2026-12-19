@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hajekt2/ccmlens/schemas/design-cli/v2/db.coverage.json",
+  "title": "ccmlens-design db.coverage",
+  "description": "Row and column population for every known object and relation table.\n\nThe envelope is identical for every kind; only \"data\" differs.\n\nUnknown properties are permitted on purpose: a minor release may add optional fields, and consumers must ignore what they do not recognize. See docs/json-contract.md for the full compatibility policy.",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/exstream.RepositoryCoverage",
+      "description": "The command payload. Row and column population for every known object and relation table."
+    },
+    "generator": {
+      "$ref": "#/$defs/version.Info"
+    },
+    "kind": {
+      "description": "Names the shape carried under data, so a stored or piped document is self-identifying.",
+      "type": "string",
+      "const": "db.coverage"
+    },
+    "schema_version": {
+      "description": "The envelope contract version. It changes only when the JSON contract breaks.",
+      "type": "integer",
+      "const": 2
+    }
+  },
+  "required": [
+    "data",
+    "generator",
+    "kind",
+    "schema_version"
+  ],
+  "$defs": {
+    "exstream.ComponentTypeCoverage": {
+      "title": "ComponentTypeCoverage",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "rows"
+      ]
+    },
+    "exstream.CoverageTableProfile": {
+      "title": "CoverageTableProfile",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer"
+        },
+        "evidence": {
+          "$ref": "#/$defs/exstream.RelationCoverageEvidence"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "population": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "columns",
+        "exists",
+        "kind",
+        "population",
+        "rows",
+        "table"
+      ]
+    },
+    "exstream.RelationCoverageEvidence": {
+      "title": "RelationCoverageEvidence",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "surface"
+      ]
+    },
+    "exstream.RepositoryCoverage": {
+      "title": "RepositoryCoverage",
+      "type": "object",
+      "properties": {
+        "component_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exstream.ComponentTypeCoverage"
+          }
+        },
+        "driver": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "object_tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.CoverageTableProfile"
+          }
+        },
+        "relation_tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/exstream.CoverageTableProfile"
+          }
+        }
+      },
+      "required": [
+        "driver",
+        "object_tables",
+        "relation_tables"
+      ]
+    },
+    "version.Info": {
+      "title": "Info",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "drivers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "go": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arch",
+        "built_at",
+        "commit",
+        "drivers",
+        "go",
+        "os",
+        "version"
+      ]
+    }
+  }
+}

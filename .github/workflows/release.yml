@@ -1,0 +1,213 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  RELEASE_VERSION: ${{ github.ref_name }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Validate release tag
+        shell: bash
+        run: |
+          [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          test "$(git rev-list -n 1 "${GITHUB_REF_NAME}")" = "${GITHUB_SHA}"
+      - name: Check formatting, build, vet, and test
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "${unformatted}" ]; then
+            printf '%s\n' "${unformatted}" >&2
+            exit 1
+          fi
+          go build ./...
+          go vet ./...
+          go test ./...
+
+  build:
+    needs: verify
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            tool: ccmlens-design
+            package: ./cmd/ccmlens-design
+            binary: ccmlens-design
+            archive: tar.gz
+          - runner: windows-latest
+            goos: windows
+            goarch: amd64
+            tool: ccmlens-design
+            package: ./cmd/ccmlens-design
+            binary: ccmlens-design.exe
+            archive: zip
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            tool: ccmlens-package
+            package: ./cmd/ccmlens-package
+            binary: ccmlens-package
+            archive: tar.gz
+          - runner: windows-latest
+            goos: windows
+            goarch: amd64
+            tool: ccmlens-package
+            package: ./cmd/ccmlens-package
+            binary: ccmlens-package.exe
+            archive: zip
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Define artifact names
+        id: names
+        shell: bash
+        run: |
+          version="${RELEASE_VERSION#v}"
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          root="${{ matrix.target.tool }}_${version}_${{ matrix.target.goos }}_${{ matrix.target.goarch }}"
+          {
+            echo "version=${version}"
+            echo "root=${root}"
+            echo "archive=dist/${root}.${{ matrix.target.archive }}"
+            echo "sbom=dist/${root}.${{ matrix.target.archive }}.spdx.json"
+          } >> "${GITHUB_OUTPUT}"
+      - name: Build release binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          info=github.com/hajekt2/ccmlens/internal/buildinfo
+          CGO_ENABLED=0 GOOS=${{ matrix.target.goos }} GOARCH=${{ matrix.target.goarch }} \
+            go build -trimpath \
+            -ldflags "-s -w -X ${info}.Version=${{ steps.names.outputs.version }} -X ${info}.Commit=${GITHUB_SHA} -X ${info}.Date=${built_at}" \
+            -o "dist/${{ matrix.target.binary }}" '${{ matrix.target.package }}'
+      - name: Smoke-test release binary
+        shell: bash
+        run: |
+          if [[ '${{ matrix.target.tool }}' == 'ccmlens-package' ]]; then
+            reported="$("./dist/${{ matrix.target.binary }}" --version)"
+          else
+            reported="$("./dist/${{ matrix.target.binary }}" version)"
+          fi
+          echo "${reported}"
+          case "${reported}" in
+            *"${{ steps.names.outputs.version }}"*)
+              ;;
+            *)
+              echo "expected version ${{ steps.names.outputs.version }}" >&2
+              exit 1
+              ;;
+          esac
+      - name: Stage release contents
+        shell: bash
+        run: |
+          root="stage/${{ steps.names.outputs.root }}"
+          mkdir -p "${root}/skills/${{ matrix.target.tool }}"
+          cp "dist/${{ matrix.target.binary }}" LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md \
+            CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md "${root}/"
+          cp -R docs "${root}/docs"
+          cp "skills/${{ matrix.target.tool }}/SKILL.md" "${root}/skills/${{ matrix.target.tool }}/SKILL.md"
+      - name: Check staged documentation links
+        shell: bash
+        run: |
+          failed=0
+          while IFS= read -r -d '' doc; do
+            while IFS= read -r target; do
+              if [[ ! -e "$(dirname "${doc}")/${target}" ]]; then
+                echo "${doc} links to unstaged ${target}" >&2
+                failed=1
+              fi
+            done < <(grep -oE '\]\([^):#[:space:]]+\.md(#[^)]*)?\)' "${doc}" | sed -E 's/^\]\(//; s/(#[^)]*)?\)$//')
+          done < <(find "stage/${{ steps.names.outputs.root }}" -name '*.md' -print0)
+          exit "${failed}"
+      - name: Create tar archive
+        if: matrix.target.archive == 'tar.gz'
+        shell: bash
+        run: tar -C stage -czf '${{ steps.names.outputs.archive }}' '${{ steps.names.outputs.root }}'
+      - name: Create zip archive
+        if: matrix.target.archive == 'zip'
+        shell: bash
+        run: cd stage && 7z a "../${{ steps.names.outputs.archive }}" '${{ steps.names.outputs.root }}'
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        with:
+          file: ${{ steps.names.outputs.archive }}
+          format: spdx-json
+          output-file: ${{ steps.names.outputs.sbom }}
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Upload release assets
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-${{ matrix.target.tool }}-${{ matrix.target.goos }}-${{ matrix.target.goarch }}
+          path: |
+            ${{ steps.names.outputs.archive }}
+            ${{ steps.names.outputs.sbom }}
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Generate checksums
+        shell: bash
+        run: |
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name checksums.txt -printf '%f\n' \
+            | LC_ALL=C sort \
+            | xargs -r sha256sum > checksums.txt
+          sha256sum --check checksums.txt
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          assets=(release-assets/*)
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
+          else
+            args=(--verify-tag --generate-notes --title "${GITHUB_REF_NAME}")
+            if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+              args+=(--prerelease)
+            fi
+            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" "${args[@]}"
+          fi
