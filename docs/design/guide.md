@@ -307,7 +307,8 @@ ccmlens-design document describe "Welcome_Letter" --profile production --mode ap
 `datafile describe` returns the layout one page at a time: `--limit` defaults to
 100 items, `--offset` continues where the previous page stopped, and
 `next_offset` names the page after a truncated one. A layout larger than one
-page is read to the end by following it.
+page is read to the end by following it. `attribute_name` on an item names the XML
+attribute the variable reads; without it the variable reads the element's text.
 
 Names are descriptive and are not guaranteed unique. Use `oi` plus the object
 kind as the durable identity when storing or comparing results.

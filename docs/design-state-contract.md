@@ -961,8 +961,19 @@ The contract carries the members both sources prove: file type, format,
 datasource, source and datamap paths, root path, encoding, delimiter, and
 deterministic variable mappings.
 
+Each XML mapping also names the attribute it reads in `attribute`, and carries
+none when it reads the text of the element. The repository stores the position
+of the attribute with the mapping and the attributes with the element; the
+package stores the same two. A mapping whose position its element lists no
+attribute for has no `attribute`, and the object then declares
+`data_file.mappings[].attribute` `partial`. A comparison reads `attribute` only
+when both files name one somewhere: a document that names none was written
+without reading them. Without that, the result lists the ignored attributes in
+`limits` and its verdict is not `no-differences-found`, unless both documents
+come from the same package file.
+
 The database side carries a great deal more about a data file: record layouts,
-XML attributes, validation rules. Those are repository facts a package does not
+validation rules. Those are repository facts a package does not
 carry at all, so they belong in the object's `properties` rather than here,
 where their absence on every package document would have to be declared field by
 field forever.

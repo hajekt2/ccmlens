@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 
+	"github.com/hajekt2/ccmlens/internal/designstate"
 	"github.com/hajekt2/ccmlens/internal/payload"
 )
 
@@ -490,6 +491,14 @@ type DecodedContentTextRun struct {
 	// vocabulary the FONT row's text_decoration already uses. Empty when the
 	// style carries neither flag.
 	Decoration string `json:"decoration,omitempty"`
+	// RunDetails holds the script position, rule, link, tabs, line breaks and
+	// format of the run. Its line breaks are the controls column_breaks lists.
+	designstate.RunDetails
+	// CurrentRuleOI is the rule the repository names today for the stored
+	// usage_rule_index: the row of the component's own rule list, not the number
+	// CONTENT keeps in usage_rule_oi. The describe commands resolve it. It is
+	// absent when that list has no such row, and where no list is read.
+	CurrentRuleOI int64 `json:"current_usage_rule_oi,omitempty"`
 }
 
 // DecodedContentColumnBreak locates a validated DXF dlg:column-break after an

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/hajekt2/ccmlens/internal/designmodel"
+	"github.com/hajekt2/ccmlens/internal/designstate"
 	"github.com/hajekt2/ccmlens/internal/rowstore"
 )
 
@@ -300,6 +301,7 @@ func (s Store) dataFileDetails(ctx context.Context, object ObjectRef, row map[st
 	if err != nil {
 		return details, err
 	}
+	nameLayoutAttributes(details.Layout.Items, details.XMLAttributes)
 	details.WhereUsed, err = s.dataFileWhereUsed(ctx, object.OI)
 	if err != nil {
 		return details, err
@@ -566,6 +568,9 @@ func (s Store) readDataFileLayout(ctx context.Context, oi, version int64, kind s
 			item.SectionUseCode, item.SectionUse, item.SectionName = row.Text("SECTIONUSE"), dataFileEnumLabel("SECTIONUSE", row.Text("SECTIONUSE")), row.Text("SECTIONNAME")
 			item.IncludeAll, item.Standalone, item.RequiredAttrs = truthyDBValue(row.Text("INCLUDEALL")), truthyDBValue(row.Text("STANDALONE")), truthyDBValue(row.Text("REQDATTRIBS"))
 			item.LogicalPath = row.Text("LOGICALPATH")
+			if part, ok := dataFileCount(row.Text("WORDINDEX"), true); ok && part != designstate.ElementTextPart {
+				item.AttributeIndex = &part
+			}
 			if !row.Stored("NUMLEVELS").IsNull() && item.LayoutPath == "" {
 				item.LayoutPath = fmt.Sprintf("%s levels", row.Text("NUMLEVELS"))
 			}
@@ -672,6 +677,21 @@ func (s Store) nameLayoutVariables(ctx context.Context, items []DataFileLayoutIt
 		items[i].Name = name
 	}
 	return nil
+}
+
+// nameLayoutAttributes names the attribute behind each layout item that reads
+// one. The stored index counts the attributes of the item's tag in stored order.
+func nameLayoutAttributes(items []DataFileLayoutItem, attributes []DataFileXMLAttribute) {
+	byTag := map[int64][]string{}
+	for _, attribute := range attributes {
+		byTag[attribute.TagNum] = append(byTag[attribute.TagNum], attribute.Name)
+	}
+	for i := range items {
+		index, names := items[i].AttributeIndex, byTag[items[i].TagNum]
+		if index != nil && *index >= 0 && *index < int64(len(names)) {
+			items[i].AttributeName = names[*index]
+		}
+	}
 }
 
 func (s Store) countLayoutRows(ctx context.Context, table string, oi, version int64) (int, error) {

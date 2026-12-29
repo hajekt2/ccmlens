@@ -24,6 +24,18 @@ import (
 //	u32 _;
 //	u32 field_count;
 //	field_count x Field;      // the same framed Field record as RecordLayout
+//	u32 attribute_count;
+//	attribute_count x Attribute {
+//	    u32 0x65;
+//	    u32 ordinal;          // the ordinal of the element's record
+//	    String name;
+//	    String value;         // a sample
+//	    u32 required;
+//	    u32 terminator;       // the one every record ends with
+//	}
+//
+// A Field's part number says which part of the element its variable reads: the
+// zero-based position of an attribute in that list, or -2 for the text.
 //
 // Four things cross-check every node, so a list either walks exactly or is
 // rejected: the declared count equals the number of consecutive ordinals, has_alias
@@ -36,6 +48,8 @@ const (
 	datamapAliasGap             = 16
 	datamapFieldCountGap        = 5
 	datamapFieldsGap            = 9
+	// datamapAttributeVersion opens each entry of an element's attribute list.
+	datamapAttributeVersion uint32 = 0x65
 	// maxDatamapNodes bounds a declared count so a corrupt word cannot drive a long
 	// walk.
 	maxDatamapNodes = 1 << 16
@@ -46,6 +60,11 @@ type datamapNode struct {
 	name             string
 	parent           string
 	variableLocalIDs []uint32
+	// parts holds the part of the element each of those variables reads.
+	parts []int32
+	// attributes names the element's attributes in stored order. It is nil when
+	// the list did not read, and empty when the element has none.
+	attributes []string
 }
 
 // path renders the node as the slash-separated path the report uses.
@@ -105,9 +124,41 @@ func readDatamapNode(data []byte, offset, limit int) (datamapNode, int, bool) {
 			return datamapNode{}, nameEnd, false
 		}
 		node.variableLocalIDs = append(node.variableLocalIDs, field.variableLocalID)
+		node.parts = append(node.parts, field.part)
 		fieldCursor = next
 	}
+	node.attributes = readDatamapAttributes(data, fieldCursor, limit)
 	return node, fieldCursor, true
+}
+
+// readDatamapAttributes reads the attribute names listed at offset, or nil when
+// the list does not walk to its end.
+func readDatamapAttributes(data []byte, offset, limit int) []string {
+	if offset+4 > limit {
+		return nil
+	}
+	count := int(u32(data, offset))
+	if count < 0 || count > maxLayoutFields {
+		return nil
+	}
+	names := []string{}
+	cursor := offset + 4
+	for index := 0; index < count; index++ {
+		if cursor+8 > limit || u32(data, cursor) != datamapAttributeVersion {
+			return nil
+		}
+		name, next, ok := readBoundedEncodedString(data, cursor+8, limit)
+		if !ok {
+			return nil
+		}
+		_, next, ok = readBoundedEncodedString(data, next, limit)
+		if !ok || next+8 > limit || u32(data, next+4) != objectTerminator {
+			return nil
+		}
+		names = append(names, name)
+		cursor = next + 8
+	}
+	return names
 }
 
 // readDatamapNodes walks the whole list in [low, high). The list is anchored on its

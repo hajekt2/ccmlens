@@ -430,10 +430,6 @@ func sequentialTableCell(
 	if columnSpan <= 0 {
 		columnSpan = 1
 	}
-	// The first stored horizontal margin is the DXF left margin and the second
-	// is the right margin, at every design resolution. The payload reader's
-	// fields carry them in the opposite order, so they are swapped here.
-	marginRight, marginLeft := read.Content.MarginLeft, read.Content.MarginRight
 	text := newSequentialText(read.Content)
 	requiredReason := text.requiredBodyReason()
 	geometryReason := ""
@@ -478,9 +474,9 @@ func sequentialTableCell(
 		Width:                 int64(read.Content.Width),
 		Height:                int64(read.Content.Height),
 		MarginTop:             int64(read.Content.MarginTop),
-		MarginRight:           int64(marginRight),
+		MarginRight:           int64(read.Content.MarginRight),
 		MarginBottom:          int64(read.Content.MarginBottom),
-		MarginLeft:            int64(marginLeft),
+		MarginLeft:            int64(read.Content.MarginLeft),
 		Unit:                  textLayoutUnit,
 		BodyStatus:            "decoded",
 		Border:                ReportedDecoded(*border),

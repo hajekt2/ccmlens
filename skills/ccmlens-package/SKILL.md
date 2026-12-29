@@ -282,6 +282,14 @@ In `detailed` mode:
   name the run's one-based ordinal selects; when the Named Colors record did not
   decode, `named-color` carries no value. The palette is reported on the
   package's one `Named Colors` object as `named_colors`.
+  A run can also carry `script`, `usage_rule_index` and `usage_rule_oi`,
+  `link`, `line_breaks_before`, `line_breaks_after`, `tabs_before`,
+  `tabs_after`, and the `format` of one variable use. A part of a paragraph
+  with its own rule is shown only when that rule holds, so quote the rule
+  beside the wording. A run with `repeats_wording` belongs to a box that
+  repeats an earlier one with other details: skip it when you read or count the
+  wording. A run with `details_status` `unknown` has details that could not be
+  read.
 - Page and Page Template `Contents` use a packaged graphic wrapper. Its direct
   text-box children and current packaged table cells are read through the same
   text-body reader as Message objects, so they can contribute `text_blocks` and
@@ -305,7 +313,8 @@ entry is not permission to infer a value.
 `mappings`. Mapping entries identify a field by its position in the file's
 complete declared field list, so record and columnar entries use ordinal paths
 such as `1`; `layout` identifies the owning record. Sample or template strings
-never enter the path.
+never enter the path. An XML mapping with `attribute` reads that attribute of the
+element at `path`, not the element's text.
 
 ## Comparing two packages, or a package and a saved report
 

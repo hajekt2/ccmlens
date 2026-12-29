@@ -473,7 +473,11 @@ func (p *page) writeDataFile(dataFile *designstate.DataFile) {
 		if mapping.Variable != nil {
 			variable = p.refText(*mapping.Variable)
 		}
-		p.Raw("<tr><td>" + p.Esc(mapping.Path) + "</td><td>" + variable + "</td>")
+		path := mapping.Path
+		if mapping.Attribute != "" {
+			path += "/@" + mapping.Attribute
+		}
+		p.Raw("<tr><td>" + p.Esc(path) + "</td><td>" + variable + "</td>")
 		for _, column := range positions {
 			p.Raw("<td>" + p.Esc(optionalInt(column.of(mapping))) + "</td>")
 		}

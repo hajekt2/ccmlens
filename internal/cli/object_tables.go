@@ -1208,6 +1208,9 @@ func layoutValue(item exstream.DataFileLayoutItem) string {
 	if item.ArrayIndex != "" {
 		parts = append(parts, "array="+item.ArrayIndex)
 	}
+	if item.AttributeName != "" {
+		parts = append(parts, "attribute="+item.AttributeName)
+	}
 	if item.LogicalPath != "" {
 		parts = append(parts, "path="+item.LogicalPath)
 	}

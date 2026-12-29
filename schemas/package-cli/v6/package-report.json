@@ -88,61 +88,6 @@
     "tool_version"
   ],
   "$defs": {
-    "designstate.ParagraphBlock": {
-      "title": "ParagraphBlock",
-      "type": "object",
-      "properties": {
-        "align": {
-          "type": "string"
-        },
-        "end_indent": {
-          "type": "integer"
-        },
-        "line_height": {
-          "type": "integer"
-        },
-        "line_spacing": {
-          "type": "string"
-        },
-        "list_type": {
-          "type": "string"
-        },
-        "numbering": {
-          "$ref": "#/$defs/designstate.ParagraphNumbering"
-        },
-        "space_after": {
-          "type": "integer"
-        },
-        "space_before": {
-          "type": "integer"
-        },
-        "space_between": {
-          "type": "integer"
-        },
-        "start_indent": {
-          "type": "integer"
-        },
-        "text_indent": {
-          "type": "integer"
-        },
-        "unit": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "align",
-        "end_indent",
-        "line_height",
-        "line_spacing",
-        "list_type",
-        "space_after",
-        "space_before",
-        "space_between",
-        "start_indent",
-        "text_indent",
-        "unit"
-      ]
-    },
     "designstate.ParagraphNumbering": {
       "title": "ParagraphNumbering",
       "type": "object",
@@ -167,6 +112,67 @@
         "counter",
         "level",
         "value"
+      ]
+    },
+    "designstate.RunFormat": {
+      "title": "RunFormat",
+      "type": "object",
+      "properties": {
+        "digits": {
+          "type": "integer"
+        },
+        "format_string": {
+          "type": "string"
+        },
+        "format_type": {
+          "type": "string"
+        },
+        "format_type_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "digits",
+        "format_type_code"
+      ]
+    },
+    "designstate.RunLink": {
+      "title": "RunLink",
+      "type": "object",
+      "properties": {
+        "external_destination": {
+          "type": "string"
+        },
+        "hyperlink_anchor_oi": {
+          "type": "integer"
+        },
+        "link_type": {
+          "type": "string"
+        },
+        "variable_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "link_type"
+      ]
+    },
+    "designstate.RunTabs": {
+      "title": "RunTabs",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
       ]
     },
     "pub.FileInfo": {
@@ -247,6 +253,9 @@
       "title": "FileMapping",
       "type": "object",
       "properties": {
+        "attribute": {
+          "type": "string"
+        },
         "begin": {
           "type": "integer"
         },
@@ -433,6 +442,67 @@
         "state"
       ]
     },
+    "pub.ParagraphBlock": {
+      "title": "ParagraphBlock",
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string"
+        },
+        "end_indent": {
+          "type": "integer"
+        },
+        "line_breaks": {
+          "type": "integer"
+        },
+        "line_height": {
+          "type": "integer"
+        },
+        "line_spacing": {
+          "type": "string"
+        },
+        "list_type": {
+          "type": "string"
+        },
+        "numbering": {
+          "$ref": "#/$defs/designstate.ParagraphNumbering"
+        },
+        "space_after": {
+          "type": "integer"
+        },
+        "space_before": {
+          "type": "integer"
+        },
+        "space_between": {
+          "type": "integer"
+        },
+        "start_indent": {
+          "type": "integer"
+        },
+        "tabs": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
+        "text_indent": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "align",
+        "end_indent",
+        "line_height",
+        "line_spacing",
+        "list_type",
+        "space_after",
+        "space_before",
+        "space_between",
+        "start_indent",
+        "text_indent",
+        "unit"
+      ]
+    },
     "pub.RunColor": {
       "title": "RunColor",
       "type": "object",
@@ -503,7 +573,7 @@
         "composed_text_blocks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/designstate.ParagraphBlock"
+            "$ref": "#/$defs/pub.ParagraphBlock"
           }
         },
         "composed_text_runs": {
@@ -554,7 +624,7 @@
         "text_blocks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/designstate.ParagraphBlock"
+            "$ref": "#/$defs/pub.ParagraphBlock"
           }
         },
         "text_content": {
@@ -598,17 +668,53 @@
         "decoration": {
           "type": "string"
         },
+        "details_reason": {
+          "type": "string"
+        },
+        "details_status": {
+          "type": "string"
+        },
         "font": {
           "type": "string"
         },
         "font_oi": {
           "type": "integer"
         },
+        "format": {
+          "$ref": "#/$defs/designstate.RunFormat"
+        },
         "kind": {
           "type": "string"
         },
+        "line_breaks_after": {
+          "type": "integer"
+        },
+        "line_breaks_before": {
+          "type": "integer"
+        },
+        "link": {
+          "$ref": "#/$defs/designstate.RunLink"
+        },
+        "repeats_wording": {
+          "type": "boolean"
+        },
+        "script": {
+          "type": "string"
+        },
+        "tabs_after": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
+        "tabs_before": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
         "text": {
           "type": "string"
+        },
+        "usage_rule_index": {
+          "type": "integer"
+        },
+        "usage_rule_oi": {
+          "type": "integer"
         },
         "variable": {
           "type": "string"

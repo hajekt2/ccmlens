@@ -232,6 +232,13 @@ type DataFileLayoutItem struct {
 	Standalone      bool                   `json:"standalone,omitempty"`
 	RequiredAttrs   bool                   `json:"required_attributes,omitempty"`
 	Attributes      []DataFileXMLAttribute `json:"attributes,omitempty"`
+
+	// AttributeName is the XML attribute of the tag the variable reads. It is
+	// absent when the variable reads the text of the element.
+	AttributeName string `json:"attribute_name,omitempty"`
+	// AttributeIndex is the zero-based position the mapping stores for that
+	// attribute. It stands without a name when the tag lists no such attribute.
+	AttributeIndex *int64 `json:"attribute_index,omitempty"`
 }
 
 type DataFileXMLAttribute struct {

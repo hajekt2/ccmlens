@@ -2,6 +2,7 @@ package statediff
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -327,6 +328,9 @@ func (e *engine) compareObjects(leftObject, rightObject designstate.Object) []fi
 		outcome.changes = e.compareOne(field, leftObject, rightObject, grouped)
 		outcome.changed = len(outcome.changes) > 0
 		outcomes = append(outcomes, outcome)
+		if field.path == "data_file.mappings" && attributesOnOneSide(leftObject.DataFile, rightObject.DataFile) {
+			outcomes = append(outcomes, attributesNotCompared(leftState, rightState))
+		}
 	}
 	for _, stream := range wordingStreams {
 		comparable := wordingLeaves[stream.root]
@@ -415,12 +419,62 @@ func (e *engine) compareOne(field comparedField, leftObject, rightObject designs
 			return nil
 		}
 		return e.changeIfDifferent(field.path, objectValue(leftObject, field.path), objectValue(rightObject, field.path))
+	case field.path == "data_file.mappings":
+		left, right := mappingsAtOneFidelity(leftObject.DataFile, rightObject.DataFile)
+		return e.changeIfDifferent(field.path, left, right)
 	case field.path == textBoxOrderPath:
 		return e.changeIfDifferent(field.path, wordingValue(leftObject, field.path, grouped),
 			wordingValue(rightObject, field.path, grouped))
 	default:
 		return e.changeIfDifferent(field.path, objectValue(leftObject, field.path), objectValue(rightObject, field.path))
 	}
+}
+
+// mappingsAtOneFidelity returns the mappings of both files. A document written
+// before the attribute of a mapping was read, or by a package reader that could
+// not read it, names no attribute at all. Its mappings then compare without one,
+// because the other side's attributes are not a change of the design.
+func mappingsAtOneFidelity(left, right *designstate.DataFile) (any, any) {
+	if !attributesOnOneSide(left, right) {
+		return mappingsValue(left), mappingsValue(right)
+	}
+	return withoutAttributes(left.Mappings), withoutAttributes(right.Mappings)
+}
+
+// attributesOnOneSide reports whether both files hold mappings and only one of
+// them names an attribute anywhere.
+func attributesOnOneSide(left, right *designstate.DataFile) bool {
+	return left != nil && right != nil && len(left.Mappings) > 0 && len(right.Mappings) > 0 &&
+		namesAttribute(left.Mappings) != namesAttribute(right.Mappings)
+}
+
+// attributesNotCompared is the outcome that says so. Without it a pair whose
+// mappings agree in everything else would count as complete agreement.
+func attributesNotCompared(left, right designstate.FieldAvailability) fieldOutcome {
+	return fieldOutcome{
+		field: comparedField{path: designstate.PathDataFileMappingAttribute},
+		notComparable: NotComparableField{
+			Field: designstate.PathDataFileMappingAttribute, Side: SideComparison,
+			LeftState: left.State, RightState: right.State,
+			Reason: "only one document names an XML attribute in the mappings of this file, so the mappings were compared without their attributes",
+		},
+	}
+}
+
+func mappingsValue(file *designstate.DataFile) any {
+	return objectValue(designstate.Object{DataFile: file}, "data_file.mappings")
+}
+
+func namesAttribute(mappings []designstate.DataFileMapping) bool {
+	return slices.ContainsFunc(mappings, func(mapping designstate.DataFileMapping) bool { return mapping.Attribute != "" })
+}
+
+func withoutAttributes(mappings []designstate.DataFileMapping) []designstate.DataFileMapping {
+	stripped := slices.Clone(mappings)
+	for index := range stripped {
+		stripped[index].Attribute = ""
+	}
+	return stripped
 }
 
 // changeIfDifferent compares by the reduced key and reports the documents' own

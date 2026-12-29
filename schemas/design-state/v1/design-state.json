@@ -216,6 +216,9 @@
       "title": "DataFileMapping",
       "type": "object",
       "properties": {
+        "attribute": {
+          "type": "string"
+        },
         "begin": {
           "type": "integer"
         },

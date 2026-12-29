@@ -132,7 +132,7 @@ var textRecordCodec = codecClass{base: TextRecordBase, versions: TextRecordVersi
 	pvWord("ColumnPenWidth"), pvWord("ColumnPenStyle"), pvWord("GutterSize"), pvWord("BalanceColumns"), pvWord("WidowOrphan"), pvWord("HideEmpty"),
 	pvWord("LayoutScale"), pvWord("DesignResolution"), pvWord("DeviceResolution"), pvScalar("Width"), pvScalar("Height"),
 	pvWord("OverrideMargins", tdFrom(53)), pvWord("Unknown3", tdFrom(70)), pvWord("XYFontScaling", tdFrom(74)), pvWord("FixedHeight", tdFrom(74)),
-	pvScalar("MarginTop"), pvScalar("MarginRight"), pvScalar("MarginBottom"), pvScalar("MarginLeft"),
+	pvScalar("MarginTop"), pvScalar("MarginLeft"), pvScalar("MarginBottom"), pvScalar("MarginRight"),
 	pvWord("Unknown4"), pvWord("Unknown5"), pvWord("Unknown6"), pvWord("Unknown7"), pvWord("Unknown8"), pvWord("Unknown9"), pvWord("Unknown10", tdFrom(49)),
 	pvWord("Kerning"), pvWord("KerningPointWord"), pvWord("Unknown11", tdFrom(27)), tdBits("RotationSin"), tdBits("RotationCos"),
 	pvScalar("ParagraphFormatCount"), tdList("ParagraphFormats", "ParagraphFormatCount", paragraphFormatMinBytes, tdChild("value", &paragraphFormatCodec)),

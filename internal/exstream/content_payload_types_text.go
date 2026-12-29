@@ -1,5 +1,7 @@
 package exstream
 
+import "github.com/hajekt2/ccmlens/internal/designstate"
+
 type DecodedContentFlow struct {
 	Width        int64 `json:"width"`
 	Height       int64 `json:"height"`
@@ -112,6 +114,9 @@ type DecodedContentTextBlock struct {
 	LastRunIndex    int                            `json:"last_run_index"`
 	ComponentRuleOI int64                          `json:"usage_rule_oi,omitempty"`
 	Layout          *DecodedContentTextBlockLayout `json:"layout,omitempty"`
+	// EmptyBlockDetails holds the line breaks and tabs of a block without runs.
+	// Those of any other block are on its runs.
+	designstate.EmptyBlockDetails
 }
 
 // DecodedContentTextBlockLayout contains the payload-owned block formatting

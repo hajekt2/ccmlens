@@ -274,7 +274,7 @@ func attachLogicalComposedWording(resolved map[ownerKey]logicalContentWording,
 			// run, not per character, so a piece whose words merely occur inside
 			// a longer carried run is still a run of its own.
 			carriedRuns := map[string]int{}
-			for _, run := range composed.runs[key] {
+			for _, run := range wordingRuns(composed.runs[key]) {
 				if run.Kind == "literal" {
 					carriedRuns[logicalWordingKey(run.Text)]++
 				}

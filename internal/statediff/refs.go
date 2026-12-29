@@ -175,7 +175,7 @@ func (e *engine) compareKey(value any, byID bool) string {
 		reduced := make([]reducedMapping, 0, len(typed))
 		for _, item := range typed {
 			reduced = append(reduced, reducedMapping{
-				Path: item.Path, Variable: e.reduceRef(item.Variable, byID),
+				Path: item.Path, Attribute: item.Attribute, Variable: e.reduceRef(item.Variable, byID),
 				Layout: item.Layout, Begin: item.Begin, Length: item.Length,
 			})
 		}
@@ -220,9 +220,10 @@ type reducedContainment struct {
 }
 
 type reducedMapping struct {
-	Path     string  `json:"path"`
-	Variable *string `json:"variable,omitempty"`
-	Layout   *int64  `json:"layout,omitempty"`
-	Begin    *int64  `json:"begin,omitempty"`
-	Length   *int64  `json:"length,omitempty"`
+	Path      string  `json:"path"`
+	Attribute string  `json:"attribute,omitempty"`
+	Variable  *string `json:"variable,omitempty"`
+	Layout    *int64  `json:"layout,omitempty"`
+	Begin     *int64  `json:"begin,omitempty"`
+	Length    *int64  `json:"length,omitempty"`
 }

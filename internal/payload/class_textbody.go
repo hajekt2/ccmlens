@@ -74,9 +74,9 @@ type TextRecord struct {
 	DeviceResolution int32
 	// RotationSin and RotationCos are the two doubles after the leading run.
 	RotationSin, RotationCos float64
-	// MarginTop, MarginRight, MarginBottom and MarginLeft are the four stored
-	// margins.
-	MarginTop, MarginRight, MarginBottom, MarginLeft int32
+	// MarginTop, MarginLeft, MarginBottom and MarginRight are the four stored
+	// margins, in stored order: the first horizontal margin is the left one.
+	MarginTop, MarginLeft, MarginBottom, MarginRight int32
 	// ParagraphFormats is the counted list of paragraph formatting records.
 	ParagraphFormats []ParagraphFormat
 	// Colors is the counted list of colours after them.
@@ -500,14 +500,17 @@ type TextBodyRun struct {
 	// ColorIndex selects the owning text body's colour-list entry.
 	ColorIndex    int
 	HasColorIndex bool
-	// Block is the ordinal of the block that owns the run, or -1 for a run
-	// before the first block marker.
+	// Block is the position in TextBody.Blocks of the block that owns the run,
+	// or -1 for a run before the first block marker. It is not the
+	// paragraph-value index, which is that block's Ordinal: a body can skip or
+	// repeat an index, so the two are different numbers.
 	Block int
 	// Start and End are the run's character range in the body.
 	Start, End int
 }
 
 // A TextBodyBlock is one block of the body, with the range of runs it holds.
+// Ordinal is the paragraph-value index its control names, not its position.
 // FirstRun and LastRun are -1 for a block with no runs of its own, which is
 // what an empty paragraph is.
 type TextBodyBlock struct {
@@ -712,9 +715,9 @@ func (t *TextRecord) walkBodyContent(units []uint16) TextBody {
 				out.Stopped = "a block control with no paragraph-value index"
 				return TextBody{Stopped: out.Stopped}
 			}
-			blockOf = int(t.Index[i+1])
+			blockOf = len(out.Blocks)
 			out.Blocks = append(out.Blocks, TextBodyBlock{
-				Ordinal: blockOf, FirstRun: -1, LastRun: -1, Start: i,
+				Ordinal: int(t.Index[i+1]), FirstRun: -1, LastRun: -1, Start: i,
 			})
 			i += 2
 		case TextControlVariable:
@@ -929,7 +932,8 @@ func (t *TextRecord) readBodyVariable(
 // paragraph-value list. The reader does not compare that word with the block's
 // position and keeps one block per control, so repeated or skipped indices and a
 // marker count that differs from the list count are valid structures. Only an
-// index outside the counted list is malformed.
+// index outside the counted list is malformed. A run belongs to the block whose
+// control it follows, whatever index that control names.
 func (b *TextBody) assignBlockRuns(paragraphFormatCount int) {
 	for _, block := range b.Blocks {
 		if block.Ordinal < 0 || block.Ordinal >= paragraphFormatCount {

@@ -3,6 +3,7 @@ package pub
 import (
 	"bytes"
 	"encoding/binary"
+	"slices"
 	"strings"
 
 	"github.com/hajekt2/ccmlens/internal/designstate"
@@ -421,6 +422,7 @@ func attachTextContentEach(objects []PackageObject, data []byte, catalog *packag
 			colors[uint32(entry.Ordinal)] = entry.Name
 		}
 	}
+	copies := ruleCopies(objects)
 	logicalWording := resolveLogicalContentWording(objects, data, catalog)
 	rowsByOwner, everyContentsRecordRead := indexContentsRows(data, catalog)
 	// A Contents record is a catalog object of its own, so an owner one can name
@@ -439,7 +441,7 @@ func attachTextContentEach(objects []PackageObject, data []byte, catalog *packag
 		key := ownerKey{*object.TypeCode, *object.LocalID}
 		rows := rowsByOwner[key]
 		delete(rowsByOwner, key)
-		projectOwnerText(object, rows, data, catalog, variables, fonts, colors,
+		projectOwnerText(object, rows, data, catalog, variables, fonts, colors, copies,
 			logicalWording[key], recorded, &everyContentsRecordRead)
 		visitObject(visit, object)
 	}
@@ -528,12 +530,12 @@ func visitObject(visit func(*PackageObject), object *PackageObject) {
 // projectOwnerText fills one object's wording from the records that name it, and
 // declares what those records leave unknown.
 func projectOwnerText(object *PackageObject, rows []catalogRow, data []byte, catalog *packageCatalog,
-	variables, fonts, colors map[uint32]string, logical logicalContentWording,
+	variables, fonts, colors map[uint32]string, copies map[int64]int64, logical logicalContentWording,
 	recorded map[ownerKey]bool, everyContentsRecordRead *bool) {
 	key := ownerKey{*object.TypeCode, *object.LocalID}
 	byOwner := map[ownerKey][]string{}
-	own := textBoxCollapse[ownerKey]{}
-	composed := textBoxCollapse[ownerKey]{}
+	own := textBoxCollapse[ownerKey]{ruleCopies: copies}
+	composed := textBoxCollapse[ownerKey]{ruleCopies: copies}
 	seen := map[string]bool{}
 	limitByOwner := map[ownerKey]string{}
 	graphicOwner := false
@@ -709,6 +711,10 @@ type textBoxCollapse[K comparable] struct {
 	runs       map[K][]TextRun
 	seenBlocks map[K]map[string]bool
 	seenRuns   map[K]map[string]bool
+	// seenRenderings holds the same runs together with their details.
+	seenRenderings map[K]map[string]bool
+	// ruleCopies names the rules that count as one, see the function ruleCopies.
+	ruleCopies map[int64]int64
 }
 
 func (c *textBoxCollapse[K]) add(key K, texts []*payload.TextRecord, fonts, variables, colors map[uint32]string) {
@@ -726,7 +732,21 @@ func (c *textBoxCollapse[K]) addProjected(key K, blocks []ParagraphBlock, blocks
 		// identical, but placement-specific serialization can add a second block
 		// layout. Keep the first complete rendering of repeated runs rather than
 		// combining blocks from two placements into one invented text box.
-		if !c.take(&c.seenRuns, key, textRunsSignature(runs)) {
+		//
+		// Two boxes can also hold the same wording with another format, link or
+		// rule. The second is reported as well, marked as a repeat of the wording.
+		wording := textRunsSignature(runs)
+		rendering := wording + "|" + runDetailsSignature(runs, c.ruleCopies)
+		repeats := !c.take(&c.seenRuns, key, wording)
+		if !c.take(&c.seenRenderings, key, rendering) {
+			return
+		}
+		if repeats {
+			runs = slices.Clone(runs)
+			for index := range runs {
+				runs[index].RepeatsWording = true
+			}
+			put(&c.runs, key, runs)
 			return
 		}
 		put(&c.runs, key, runs)

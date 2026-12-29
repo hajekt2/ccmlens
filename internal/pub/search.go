@@ -375,6 +375,7 @@ func searchableValues(object SnapshotObject) []searchableValue {
 // one stream, so searching the folded stream finds a phrase that a font or
 // colour change splits across two runs.
 func renderRunWordings(runs []TextRun) string {
+	runs = wordingRuns(runs)
 	if len(runs) == 0 {
 		return ""
 	}

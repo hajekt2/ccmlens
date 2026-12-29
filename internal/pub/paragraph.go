@@ -1,6 +1,8 @@
 package pub
 
 import (
+	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,7 +36,14 @@ import (
 // indices the block also stores stay out of both: they index the owning
 // text record's palettes, which neither report exposes, so a bare index would
 // invite a lookup that is not there.
-type ParagraphBlock = designstate.ParagraphBlock
+//
+// The line breaks and tabs of a block without runs stand beside it, because no
+// run carries them. They are not part of the design state. Boxes whose blocks
+// have one formatting are collapsed by that formatting, and the first is kept.
+type ParagraphBlock struct {
+	designstate.ParagraphBlock
+	designstate.EmptyBlockDetails
+}
 
 // ParagraphNumbering is the list-item state of a bullet or number paragraph. It
 // is absent on an unnumbered paragraph. Type and CountMode are the number list's
@@ -74,6 +83,22 @@ type TextRun struct {
 	// "underline", "line-through", or both words joined by a space. Empty when
 	// the style carries neither flag.
 	Decoration string `json:"decoration,omitempty"`
+	// RunDetails holds the script position, rule, link, tabs, line breaks and
+	// format of the run.
+	designstate.RunDetails
+	// RepeatsWording marks a run of a text box that repeats the wording and style
+	// of an earlier box of the same owner with other details, such as another
+	// format, link or rule. A reader of the wording alone skips it.
+	RepeatsWording bool `json:"repeats_wording,omitempty"`
+}
+
+// wordingRuns returns the runs without the boxes that repeat earlier wording. The
+// design state carries no run details, so a repeated box says nothing new there.
+func wordingRuns(runs []TextRun) []TextRun {
+	if !slices.ContainsFunc(runs, func(run TextRun) bool { return run.RepeatsWording }) {
+		return runs
+	}
+	return slices.DeleteFunc(slices.Clone(runs), func(run TextRun) bool { return run.RepeatsWording })
 }
 
 // RunColor is a run's colour in whichever model the payload stores.
@@ -109,7 +134,7 @@ func textRuns(text payload.TextRecord, fonts, variables map[uint32]string, color
 	if body.Stopped != "" || len(body.Runs) == 0 {
 		return nil, false
 	}
-	runs, reason := designstate.ProjectRuns(text, body, func(run payload.TextBodyRun, style payload.TextStyle, source payload.Color) (TextRun, string) {
+	runs, reason := designstate.ProjectRuns(text, body, func(run payload.TextBodyRun, details designstate.RunDetails, style payload.TextStyle, source payload.Color) (TextRun, string) {
 		fontName, ok := fonts[uint32(style.A)]
 		if !ok {
 			return TextRun{}, "the catalog cannot name the font"
@@ -119,7 +144,7 @@ func textRuns(text payload.TextRecord, fonts, variables map[uint32]string, color
 			return TextRun{}, "a body run selects a colour model the contract cannot represent"
 		}
 		item := TextRun{Kind: "literal", Text: run.Text, Font: fontName,
-			FontOI: uint32Ptr(uint32(style.A)), Color: color, Decoration: style.TextDecoration()}
+			FontOI: uint32Ptr(uint32(style.A)), Color: color, Decoration: style.TextDecoration(), RunDetails: details}
 		if run.Kind == payload.TextBodyVariable {
 			oi := uint32(run.VariableOI)
 			name, ok := variables[oi]
@@ -178,8 +203,55 @@ func runColor(c payload.Color, colors map[uint32]string) (RunColor, bool) {
 	}
 }
 
-// textRunsSignature is a stable key for one text box's runs, used to collapse the
-// byte-identical duplicate records a package stores.
+// ruleCopies maps the OI of each rule to the OI of the first rule with the same
+// code. Copies of one text can name different copies of one rule, and boxes with
+// equal wording can also name rules that do different things.
+func ruleCopies(objects []PackageObject) map[int64]int64 {
+	first, copies := map[string]int64{}, map[int64]int64{}
+	for index := range objects {
+		object := &objects[index]
+		if object.LocalID == nil || object.Code == nil || object.Code.Kind != ruleKind {
+			continue
+		}
+		oi := int64(*object.LocalID)
+		// The code names its own rule in its header.
+		code := strings.ReplaceAll(object.Code.Text, "'"+object.Code.Symbol+"'", "''")
+		if _, ok := first[code]; !ok {
+			first[code] = oi
+		}
+		copies[oi] = first[code]
+	}
+	return copies
+}
+
+// runDetailsSignature is a stable key for the details of one text box's runs. A
+// rule counts by its code, through copies (see ruleCopies), and by its OI when
+// its code is not known. The width of a tab is left out: it is measured in the
+// layout of the placement, and the count of the tabs is what the text states.
+func runDetailsSignature(runs []TextRun, copies map[int64]int64) string {
+	var out strings.Builder
+	for _, run := range runs {
+		details := run.RunDetails
+		if details.RuleOI != nil {
+			if copied, ok := copies[*details.RuleOI]; ok {
+				details.RuleOI = &copied
+			}
+		}
+		if tabs := details.TabsBefore; tabs != nil {
+			details.TabsBefore = &designstate.RunTabs{Count: tabs.Count}
+		}
+		if details != (designstate.RunDetails{}) {
+			encoded, _ := json.Marshal(details) // plain strings and numbers always encode
+			out.Write(encoded)
+		}
+		out.WriteByte(';')
+	}
+	return out.String()
+}
+
+// textRunsSignature is a stable key for the wording and style of one text box's
+// runs, used to collapse the duplicate records a package stores. The details of
+// the runs have a key of their own, because the design state carries none.
 func textRunsSignature(runs []TextRun) string {
 	var out strings.Builder
 	for _, run := range runs {
@@ -240,7 +312,8 @@ func paragraphBlocks(text payload.TextRecord) ([]ParagraphBlock, bool) {
 		return nil, false
 	}
 	blocks := make([]ParagraphBlock, 0, len(body.Blocks))
-	for _, block := range body.Blocks {
+	gaps := body.EmptyBlockGaps()
+	for position, block := range body.Blocks {
 		if block.Ordinal < 0 || block.Ordinal >= len(text.ParagraphFormats) {
 			return nil, false
 		}
@@ -248,7 +321,8 @@ func paragraphBlocks(text payload.TextRecord) ([]ParagraphBlock, bool) {
 		if err != nil {
 			return nil, false
 		}
-		blocks = append(blocks, projected)
+		blocks = append(blocks, ParagraphBlock{ParagraphBlock: projected,
+			EmptyBlockDetails: designstate.ProjectEmptyBlock(gaps[position])})
 	}
 	return blocks, true
 }
@@ -256,5 +330,9 @@ func paragraphBlocks(text payload.TextRecord) ([]ParagraphBlock, bool) {
 // paragraphBlocksSignature is a stable key for one text box's formatting, used to
 // collapse the byte-identical duplicate records a package stores.
 func paragraphBlocksSignature(blocks []ParagraphBlock) string {
-	return designstate.BlocksSignature(blocks, false)
+	formatting := make([]designstate.ParagraphBlock, 0, len(blocks))
+	for _, block := range blocks {
+		formatting = append(formatting, block.ParagraphBlock)
+	}
+	return designstate.BlocksSignature(formatting, false)
 }

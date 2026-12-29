@@ -116,7 +116,8 @@ const (
 	// SideComparison is a field both documents filled that the comparison itself
 	// refuses, because comparing the two values would report a difference nobody
 	// can act on. That is a code body whose two sides state different
-	// origins. It is kept apart from the declared states because it is the
+	// origins, or the attributes of a data file's mappings when only one document
+	// names any. It is kept apart from the declared states because it is the
 	// engine's rule rather than a producer's limit, and closing it is a different
 	// piece of work.
 	SideComparison = "comparison"

@@ -160,8 +160,8 @@ type Code struct {
 
 // DataFile is a data file's mapping, in the members both sources prove.
 //
-// A repository carries more about a data file - record layouts, XML
-// attributes, validation rules. A package does not carry those at all, so they
+// A repository carries more about a data file - record layouts, validation
+// rules. A package does not carry those at all, so they
 // belong in Properties on the object rather than here, where their absence on
 // every package document would have to be declared field by field forever.
 type DataFile struct {
@@ -183,12 +183,16 @@ type DataFile struct {
 // and a legitimate layout, and the contract has to be able to say that a
 // fixed-position mapping starts at column zero without that being read as
 // "no position stated".
+//
+// Attribute is the XML attribute of the element at Path that the variable
+// reads. It is absent for a mapping that reads the text of the element.
 type DataFileMapping struct {
-	Path     string `json:"path"`
-	Variable *Ref   `json:"variable,omitempty"`
-	Layout   *int64 `json:"layout,omitempty"`
-	Begin    *int64 `json:"begin,omitempty"`
-	Length   *int64 `json:"length,omitempty"`
+	Path      string `json:"path"`
+	Attribute string `json:"attribute,omitempty"`
+	Variable  *Ref   `json:"variable,omitempty"`
+	Layout    *int64 `json:"layout,omitempty"`
+	Begin     *int64 `json:"begin,omitempty"`
+	Length    *int64 `json:"length,omitempty"`
 }
 
 // VariableSettings is a variable's stored settings, grouped.

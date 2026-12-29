@@ -2,10 +2,12 @@ package exstream
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/hajekt2/ccmlens/internal/designstate"
 	"github.com/hajekt2/ccmlens/internal/rowstore"
 )
 
@@ -43,7 +45,10 @@ type DataFileSettings struct {
 }
 
 type DataFileMapping struct {
-	Path         string
+	Path string
+	// Attribute is the XML attribute the variable reads, and empty for a mapping
+	// that reads the text of its element.
+	Attribute    string
 	VariableOI   int64
 	VariableName string
 	Layout       *int64
@@ -54,6 +59,9 @@ type DataFileMapping struct {
 type DataFileFieldUnavailable struct {
 	Path   string
 	Reason string
+	// Partial is set when the member is reported and only some of its values are
+	// missing.
+	Partial bool
 }
 
 // DataFileSettingsByVersion reads the data-file rows reached by an application
@@ -138,7 +146,7 @@ func (s Store) DataFileSettingsByVersion(ctx context.Context,
 	s.applyRecordDataFileMappings(settings, wanted, dataAreaRows, dataAreaColumns)
 
 	xmlAreaRows, xmlAreaColumns, err := s.dataFileMappingRows(ctx, "XMLAREA",
-		[]string{"RECORD_NUM", "SEQ_NUM", "VARIABLE_OI", "LOGICALPATH"},
+		[]string{"RECORD_NUM", "SEQ_NUM", "VARIABLE_OI", "LOGICALPATH", "WORDINDEX"},
 		[]string{"OWNER_OI", "OWNER_VERSION", "RECORD_NUM", "SEQ_NUM"}, pending)
 	if err != nil {
 		return settings, err
@@ -149,7 +157,11 @@ func (s Store) DataFileSettingsByVersion(ctx context.Context,
 	if err != nil {
 		return settings, err
 	}
-	s.applyXMLDataFileMappings(settings, wanted, xmlAreaRows, xmlLayoutRows,
+	attributes, err := s.dataFileAttributeNames(ctx, xmlAreaRows, pending)
+	if err != nil {
+		return settings, err
+	}
+	s.applyXMLDataFileMappings(settings, wanted, xmlAreaRows, xmlLayoutRows, attributes,
 		xmlAreaColumns)
 	if err := s.dataFileMappingVariableNames(ctx, settings); err != nil {
 		return settings, err
@@ -391,9 +403,38 @@ func (s Store) applyRecordDataFileMappings(settings map[DataFileVersion]DataFile
 	}
 }
 
+// dataFileElement addresses one element of an XML layout.
+type dataFileElement struct {
+	file DataFileVersion
+	tag  int64
+}
+
+// dataFileAttributeNames lists the attributes of each element in stored order.
+// It reads nothing when no mapping reads an attribute.
+func (s Store) dataFileAttributeNames(ctx context.Context, areaRows []map[string]string,
+	pending []int64) (map[dataFileElement][]string, error) {
+	names := map[dataFileElement][]string{}
+	if !slices.ContainsFunc(areaRows, func(row map[string]string) bool {
+		part, ok := dataFileCount(row["WORDINDEX"], true)
+		return ok && part >= 0
+	}) {
+		return names, nil
+	}
+	rows, _, err := s.dataFileMappingRows(ctx, "XMLATTRIB", []string{"TAG_NUM", "SEQ_NUM", "ATTNAME"},
+		[]string{"OWNER_OI", "OWNER_VERSION", "TAG_NUM", "SEQ_NUM"}, pending)
+	if err != nil {
+		return names, err
+	}
+	for _, row := range rows {
+		key := dataFileElement{DataFileVersion{OI: parseInt(row["OWNER_OI"]), Version: parseInt(row["OWNER_VERSION"])}, parseInt(row["TAG_NUM"])}
+		names[key] = append(names[key], strings.TrimSpace(row["ATTNAME"]))
+	}
+	return names, nil
+}
+
 func (s Store) applyXMLDataFileMappings(settings map[DataFileVersion]DataFileSettings,
 	wanted map[DataFileVersion]bool, areaRows, layoutRows []map[string]string,
-	areaColumns map[string]bool) {
+	attributes map[dataFileElement][]string, areaColumns map[string]bool) {
 	if areaRows == nil {
 		for key, value := range settings {
 			if dataFileIsXML(value.Format) {
@@ -421,6 +462,7 @@ func (s Store) applyXMLDataFileMappings(settings map[DataFileVersion]DataFileSet
 		}
 	}
 	byKey := map[DataFileVersion][]DataFileMapping{}
+	unnamed := map[DataFileVersion]*designstate.MappingAttributes{}
 	for _, row := range areaRows {
 		key := DataFileVersion{OI: parseInt(row["OWNER_OI"]), Version: parseInt(row["OWNER_VERSION"])}
 		if !wanted[key] || parseInt(row["VARIABLE_OI"]) == 0 {
@@ -433,7 +475,14 @@ func (s Store) applyXMLDataFileMappings(settings map[DataFileVersion]DataFileSet
 		if path == "" {
 			continue
 		}
-		byKey[key] = append(byKey[key], DataFileMapping{Path: path, VariableOI: parseInt(row["VARIABLE_OI"])})
+		mapping := DataFileMapping{Path: path, VariableOI: parseInt(row["VARIABLE_OI"])}
+		if part, ok := dataFileCount(row["WORDINDEX"], areaColumns["WORDINDEX"]); ok {
+			if unnamed[key] == nil {
+				unnamed[key] = &designstate.MappingAttributes{}
+			}
+			mapping.Attribute = unnamed[key].Name(path, part, attributes[dataFileElement{key, parseInt(row["RECORD_NUM"])}])
+		}
+		byKey[key] = append(byKey[key], mapping)
 	}
 	for key, mappings := range byKey {
 		sort.SliceStable(mappings, func(i, j int) bool {
@@ -447,6 +496,16 @@ func (s Store) applyXMLDataFileMappings(settings map[DataFileVersion]DataFileSet
 			value.RootPath = root
 		}
 		value.Mappings = append(value.Mappings, mappings...)
+		if !areaColumns["WORDINDEX"] {
+			value.Unavailable = append(value.Unavailable, DataFileFieldUnavailable{
+				Path:   designstate.PathDataFileMappingAttribute,
+				Reason: "XMLAREA has no WORDINDEX column in this repository schema",
+			})
+		} else if named := unnamed[key]; named != nil && named.Unnamed() != "" {
+			value.Unavailable = append(value.Unavailable, DataFileFieldUnavailable{
+				Path: designstate.PathDataFileMappingAttribute, Reason: named.Unnamed(), Partial: true,
+			})
+		}
 		settings[key] = value
 	}
 	for key, value := range settings {

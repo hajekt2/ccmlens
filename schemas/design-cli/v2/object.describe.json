@@ -30,6 +30,67 @@
     "schema_version"
   ],
   "$defs": {
+    "designstate.RunFormat": {
+      "title": "RunFormat",
+      "type": "object",
+      "properties": {
+        "digits": {
+          "type": "integer"
+        },
+        "format_string": {
+          "type": "string"
+        },
+        "format_type": {
+          "type": "string"
+        },
+        "format_type_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "digits",
+        "format_type_code"
+      ]
+    },
+    "designstate.RunLink": {
+      "title": "RunLink",
+      "type": "object",
+      "properties": {
+        "external_destination": {
+          "type": "string"
+        },
+        "hyperlink_anchor_oi": {
+          "type": "integer"
+        },
+        "link_type": {
+          "type": "string"
+        },
+        "variable_oi": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "link_type"
+      ]
+    },
+    "designstate.RunTabs": {
+      "title": "RunTabs",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ]
+    },
     "exstream.BarcodeBuildPart": {
       "title": "BarcodeBuildPart",
       "type": "object",
@@ -1097,6 +1158,12 @@
       "type": "object",
       "properties": {
         "array_index": {
+          "type": "string"
+        },
+        "attribute_index": {
+          "type": "integer"
+        },
+        "attribute_name": {
           "type": "string"
         },
         "attributes": {
@@ -4888,6 +4955,12 @@
         "layout": {
           "$ref": "#/$defs/exstream.DecodedContentTextBlockLayout"
         },
+        "line_breaks": {
+          "type": "integer"
+        },
+        "tabs": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
         "usage_rule_oi": {
           "type": "integer"
         }
@@ -5217,7 +5290,16 @@
         "color": {
           "$ref": "#/$defs/exstream.DecodedContentColor"
         },
+        "current_usage_rule_oi": {
+          "type": "integer"
+        },
         "decoration": {
+          "type": "string"
+        },
+        "details_reason": {
+          "type": "string"
+        },
+        "details_status": {
           "type": "string"
         },
         "font": {
@@ -5226,11 +5308,38 @@
         "font_oi": {
           "type": "integer"
         },
+        "format": {
+          "$ref": "#/$defs/designstate.RunFormat"
+        },
         "kind": {
+          "type": "string"
+        },
+        "line_breaks_after": {
+          "type": "integer"
+        },
+        "line_breaks_before": {
+          "type": "integer"
+        },
+        "link": {
+          "$ref": "#/$defs/designstate.RunLink"
+        },
+        "script": {
           "type": "string"
         },
         "stored_text": {
           "type": "string"
+        },
+        "tabs_after": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
+        "tabs_before": {
+          "$ref": "#/$defs/designstate.RunTabs"
+        },
+        "usage_rule_index": {
+          "type": "integer"
+        },
+        "usage_rule_oi": {
+          "type": "integer"
         },
         "variable_name": {
           "type": "string"

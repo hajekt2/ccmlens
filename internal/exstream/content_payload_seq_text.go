@@ -432,9 +432,9 @@ func (s *sequentialText) buildFonts() {
 }
 
 func (s *sequentialText) buildRuns() {
-	runs, reason := designstate.ProjectRuns(*s.text, s.body, func(run payload.TextBodyRun, style payload.TextStyle, colorSource payload.Color) (DecodedContentTextRun, string) {
+	runs, reason := designstate.ProjectRuns(*s.text, s.body, func(run payload.TextBodyRun, details designstate.RunDetails, style payload.TextStyle, colorSource payload.Color) (DecodedContentTextRun, string) {
 		item := DecodedContentTextRun{Kind: "literal", StoredText: run.Text,
-			FontOI: int64(style.A), Decoration: style.TextDecoration()}
+			FontOI: int64(style.A), Decoration: style.TextDecoration(), RunDetails: details}
 		color, ok := decodedTextColor(colorSource)
 		if !ok {
 			return DecodedContentTextRun{}, "a body run selects a colour model the contract cannot represent"
@@ -522,7 +522,8 @@ func (s *sequentialText) buildBlocks() {
 		return
 	}
 	blocks := make([]DecodedContentTextBlock, 0, len(s.body.Blocks))
-	for _, block := range s.body.Blocks {
+	gaps := s.body.EmptyBlockGaps()
+	for position, block := range s.body.Blocks {
 		para := s.text.ParagraphFormats[block.Ordinal]
 		layout, reason := s.blockLayout(para)
 		if reason != "" {
@@ -535,6 +536,8 @@ func (s *sequentialText) buildBlocks() {
 			FirstRunIndex: block.FirstRun,
 			LastRunIndex:  block.LastRun,
 			Layout:        layout,
+
+			EmptyBlockDetails: designstate.ProjectEmptyBlock(gaps[position]),
 		}
 		switch {
 		case para.RuleIndex < 0:

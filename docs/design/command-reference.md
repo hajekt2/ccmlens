@@ -796,6 +796,12 @@ one page is read to the end by following `next_offset`. `item_count`,
 `--field` lists only the rows one field reference names and pages over those
 rows. A repeated tag lists every row it names.
 
+An XML mapping can read an attribute of its tag instead of the text of the
+element. Such an item carries `attribute_name`, and `attribute_index`, the
+zero-based position the mapping stores. An item with an index and no name
+stores a position its tag lists no attribute for. An item with neither reads
+the text, or maps nothing.
+
 Fourteen further families are read at one exact stored version, so their
 commands take `--oi` and `--version` instead of a name and a mode:
 
@@ -891,11 +897,65 @@ and sequence of the layout row that maps the variable.
 Only the document's own hierarchy and its direct components are read. Use
 `object where-used` for the transitive closure.
 
-`paragraph describe` also exposes `details.decoded_content` for decoded
+`paragraph describe`, `pagetemplate describe`, and `librarycomponent describe`
+also expose `details.decoded_content`, and `page describe` exposes
+`page.decoded_content`, for decoded
 slices of proprietary `CONTENT` payloads, including ordered literal and variable
 runs, block layout, links, and table cells where the frame decodes. Every
 decoded payload reports its status, and anything not fully read remains explicit
 as `partial` or `unknown` with a reason rather than being guessed.
+
+### Details of a text run
+
+Beside its wording, font and colour, a run in `text_runs`, and in the runs of a
+text component or a table cell, can carry these members. Each is absent when it
+does not apply.
+
+- `script`: `superscript` or `subscript` for a run above or below the line
+- `usage_rule_index`, `usage_rule_oi` and `current_usage_rule_oi`: the rule
+  that decides whether this part of the paragraph is shown. The index is the
+  rule's zero-based place in the text's own list of rules: `body_rule_ois` of a
+  paragraph, `usage_rule_ois` of a text component. The list of a table cell is
+  not published. `usage_rule_oi` is the stored OI, the one the text holds in
+  that place. It can be the OI of an earlier copy of the rule.
+  `current_usage_rule_oi` is the rule the repository names for that place
+  today, so look that one up. The describe commands resolve it. It is absent
+  when the repository has no row for the place, for a member of a component
+  group, and in `app report`, `content extract` and `content search`. All three
+  are absent when only the rule of the block applies
+- `link`: the hyperlink the run belongs to, with a `link_type` of `static` and
+  an `external_destination`, `dynamic` and the `variable_oi` that holds the
+  address, or `internal` and a `hyperlink_anchor_oi`
+- `line_breaks_before`: the number of forced line breaks between the run and
+  the run before it in the same block. Two in a row are a blank line
+- `line_breaks_after`: the number of forced line breaks between the last run of
+  a block and the end of the block
+- `tabs_before`: the tabs between the run and the run or line break before it,
+  with their `count`, the `width` from the first of them on the run's line to
+  the run, and its `unit`. The width is the one the stored layout has, and is
+  absent for a run without a stored position
+- `tabs_after`: the `count` of the tabs after the run that no run follows,
+  because a line break or the end of the block does
+- `format`: the format set on this one use of a variable, which replaces the
+  format of the variable: `format_type_code`, `format_type`, `format_string`
+  for a custom format, and `digits`
+- `details_status` and `details_reason`: `unknown`, and why, when the details
+  of the text could not be read
+
+A control that names a rule, a link or a format outside its list does that. The
+runs of that text then keep their wording, font and colour, and each carries
+the status and no other detail, because a run without its rule or its link
+would read as one that has none.
+
+A block without runs has no run to carry its line breaks and tabs. The entry of
+the block in `text_blocks` or `blocks` then carries them as `line_breaks` and
+`tabs`.
+
+```json
+{"kind": "literal", "stored_text": ", with delivery", "usage_rule_index": 0, "usage_rule_oi": 500, "current_usage_rule_oi": 731}
+{"kind": "literal", "stored_text": "2", "script": "superscript", "line_breaks_after": 1}
+{"kind": "variable", "variable_oi": 12, "tabs_before": {"count": 1, "width": 600, "unit": "lu"}, "format": {"format_type_code": 0, "format_type": "custom", "format_string": "## ## ##", "digits": 2}}
+```
 
 ## Output configuration
 

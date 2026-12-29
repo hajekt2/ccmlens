@@ -176,7 +176,7 @@ func projectTextRecord(v *codecValue) TextRecord {
 	t.HideEmpty, t.LayoutScale, t.DesignResolution, t.DeviceResolution = v.wordAt("HideEmpty"), v.wordAt("LayoutScale"), v.wordAt("DesignResolution"), v.wordAt("DeviceResolution")
 	t.Width, t.Height = v.wordAt("Width"), v.wordAt("Height")
 	t.OverrideMargins, t.XYFontScaling, t.FixedHeight = v.wordAt("OverrideMargins"), v.wordAt("XYFontScaling"), v.wordAt("FixedHeight")
-	t.MarginTop, t.MarginRight, t.MarginBottom, t.MarginLeft = v.wordAt("MarginTop"), v.wordAt("MarginRight"), v.wordAt("MarginBottom"), v.wordAt("MarginLeft")
+	t.MarginTop, t.MarginLeft, t.MarginBottom, t.MarginRight = v.wordAt("MarginTop"), v.wordAt("MarginLeft"), v.wordAt("MarginBottom"), v.wordAt("MarginRight")
 	t.Kerning, t.KerningPointWord = v.wordAt("Kerning"), v.wordAt("KerningPointWord")
 	t.UnicodeScript, t.UnicodeDigits = v.wordAt("UnicodeScript"), v.wordAt("UnicodeDigits")
 	t.CPIEnabledRaw, t.CharacterSpacing = v.wordAt("CPIEnabledRaw"), v.wordAt("CharacterSpacing")

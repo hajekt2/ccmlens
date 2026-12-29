@@ -709,6 +709,32 @@ same attributable wording as `text_content` broken into styled runs:
   `underline`, `line-through`, or both words joined by a space; absent when the
   style sets neither flag
 - `color`: the run's colour, described below
+- `script`: `superscript` or `subscript` for a run above or below the line
+- `usage_rule_index` and `usage_rule_oi`: the rule that decides whether this
+  part of the paragraph is shown. The index is the rule's zero-based place in
+  the text's own list of rules, and the OI is the one stored there. That can be
+  the OI of an earlier copy of the rule. Both are absent when only the rule of
+  the block applies
+- `link`: the hyperlink the run belongs to, with a `link_type` of `static` and
+  an `external_destination`, `dynamic` and the `variable_oi` that holds the
+  address, or `internal` and a `hyperlink_anchor_oi`
+- `line_breaks_before`: the number of forced line breaks between the run and
+  the run before it in the same block. Two in a row are a blank line
+- `line_breaks_after`: the number of forced line breaks between the last run of
+  a block and the end of the block
+- `tabs_before`: the tabs between the run and the run or line break before it,
+  with their `count`, the `width` from the first of them on the run's line to
+  the run, and its `unit`. The width is the one the stored layout has, and is
+  absent for a run without a stored position
+- `tabs_after`: the `count` of the tabs after the run that no run follows,
+  because a line break or the end of the block does
+- `format`: the format set on this one use of a variable, which replaces the
+  format of the variable: `format_type_code`, `format_type`, `format_string`
+  for a custom format, and `digits`
+- `details_status` and `details_reason`: `unknown`, and why, when the details
+  of the text could not be read
+- `repeats_wording`: `true` on every run of a box that repeats the wording of
+  an earlier one, described below
 
 A `variable` run carries no `text`. The characters stored beside an inline
 reference are the designer's sample value, not the variable's name, so reporting
@@ -736,12 +762,27 @@ expected layout leaves the array absent, and every run that selected from it
 reports its kind without a name.
 
 Runs preserve body order and package-wrapper order, and two renderings that
-differ in any reported member, meaning wording, font, colour, or decoration, are
-two renderings; only identical ones are collapsed, as they are for
-`text_content`. A text box is projected as a whole or not at all: a body the
-reader cannot cross, a run with no validated font, a font or variable the catalog
-cannot name, or a colour the models above cannot represent withholds that box's
-runs entirely, because a consumer cannot tell a withheld run from an absent one.
+differ in wording, font, colour, or decoration are two renderings; only
+identical ones are collapsed, as they are for `text_content`. Two text boxes
+can also hold one wording with other details, such as another date format,
+link or rule. Both are reported, and each run of the later box carries
+`repeats_wording`. A reader of the wording alone skips those runs, as the
+design state and `search` do. Two things do not count as a difference, and the
+first box's values are reported: another copy of the same rule, with the same
+code under another `usage_rule_oi`, and the `width` of a tab, because it is
+measured in the layout of each copy. A text box is projected as a whole or not
+at all: a body the reader cannot cross, a run with no validated font, a font or
+variable the catalog cannot name, or a colour the models above cannot represent
+withholds that box's runs entirely, because a consumer cannot tell a withheld
+run from an absent one. Details that cannot be read do not withhold a run. A
+control that names a rule, a link or a format outside its list does that. The
+runs of that text then keep their wording, font and colour, and each carries
+the status and no other detail, because a run without its rule or its link
+would read as one that has none.
+
+A block without runs has no run to carry its line breaks and tabs. Its entry in
+`text_blocks` or `composed_text_blocks` then carries them as `line_breaks` and
+`tabs`.
 
 All strings are encoded by Go's standard JSON encoder. Quotes, backslashes, line
 endings, control characters, and Unicode separators are escaped as required and
@@ -761,11 +802,22 @@ File objects include `file_info`:
 - `delimiter`
 - `mappings`
 
-Mapping entries contain `path` and, when decoded, `variable`, `variable_oi`,
-`layout`, `begin`, and `length`. The record stores the field's variable by OI;
-`variable` is the catalog's name for that OI, and `variable_oi` is the OI itself.
-A field whose variable the catalog cannot name is omitted rather than reported by
-its OI alone.
+Mapping entries contain `path` and, when decoded, `attribute`, `variable`,
+`variable_oi`, `layout`, `begin`, and `length`. The record stores the field's
+variable by OI; `variable` is the catalog's name for that OI, and `variable_oi`
+is the OI itself. A field whose variable the catalog cannot name is omitted
+rather than reported by its OI alone.
+
+`attribute` is the XML attribute of the element at `path` that the variable
+reads. It is absent for a mapping that reads the text of the element. When some
+mapping stores a position its element lists no attribute for, the object
+declares `data_file.mappings[].attribute` as `partial`; when an attribute list
+does not read, the file names no attribute and declares the path `not-decoded`.
+`diff` compares it when both sides name an attribute somewhere in the file, so
+a stored report without it shows no change. The result then lists the ignored
+attributes in `limits`, and its verdict is
+`no-differences-among-comparable-fields` unless both sides come from the same
+file.
 
 ## Package diff
 

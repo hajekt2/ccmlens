@@ -3,6 +3,8 @@ package exstream
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strconv"
 )
 
 func (s Store) componentContentDecode(ctx context.Context, oi, version, ownerTN int64, componentTypes []int64, contentContext componentContentContext) (*ContentPayloadOwnerDecode, error) {
@@ -32,6 +34,9 @@ func (s Store) componentContentDecode(ctx context.Context, oi, version, ownerTN 
 		result.Payloads = append(result.Payloads, item)
 	}
 	if err := s.enrichDecodedContentFonts(ctx, result.Payloads); err != nil {
+		return nil, err
+	}
+	if err := s.enrichDecodedContentRules(ctx, oi, version, ownerTN, result.Payloads); err != nil {
 		return nil, err
 	}
 	if len(result.Payloads) == 0 {
@@ -152,28 +157,106 @@ func (s Store) ResolveContentFonts(ctx context.Context, ois []int64) (map[int64]
 
 func decodedContentFontRuns(result *ContentPayloadDecodeResult) []*DecodedContentTextRun {
 	var runs []*DecodedContentTextRun
-	appendRuns := func(values []DecodedContentTextRun) {
+	eachDecodedContentText(result, func(values []DecodedContentTextRun, _ int64) {
 		for index := range values {
 			if values[index].FontOI > 0 {
 				runs = append(runs, &values[index])
 			}
 		}
-	}
-	appendRuns(reportedSlice(result.TextRuns))
+	})
+	return runs
+}
+
+// contentGroupMember stands for the texts of a component group, which no rule
+// list has been seen to number.
+const contentGroupMember = -1
+
+// eachDecodedContentText visits the runs of every text a payload holds. cell is
+// the stream ordinal of the table cell the text belongs to, zero for the text of
+// the component itself, or contentGroupMember.
+func eachDecodedContentText(result *ContentPayloadDecodeResult, visit func(runs []DecodedContentTextRun, cell int64)) {
+	visit(reportedSlice(result.TextRuns), 0)
 	if result.TextComponent != nil {
-		appendRuns(result.TextComponent.BodyRuns)
+		visit(result.TextComponent.BodyRuns, 0)
 	}
 	for memberIndex := range result.Members {
 		if result.Members[memberIndex].TextComponent != nil {
-			appendRuns(result.Members[memberIndex].TextComponent.BodyRuns)
+			visit(result.Members[memberIndex].TextComponent.BodyRuns, contentGroupMember)
 		}
 	}
 	if result.Table.Value != nil {
-		for cellIndex := range reportedSlice(result.Table.Value.Cells) {
-			appendRuns(reportedSlice(result.Table.Value.Cells)[cellIndex].BodyRuns)
+		for _, cell := range reportedSlice(result.Table.Value.Cells) {
+			visit(cell.BodyRuns, cell.StreamOrdinal)
 		}
 	}
-	return runs
+}
+
+// The rule list of a component numbers the rules of its text from 1. A table has
+// one text for each cell: the rules of a cell start at a base of their own, and
+// the positions below the first base belong to the rows and columns.
+const (
+	contentCellRuleBase = 100000
+	contentCellRuleStep = 1000
+)
+
+// contentRuleSeq is the SEQ_NUM the rule list of a component gives the rule at a
+// zero-based index of one of its texts. It is zero for a group member, whose
+// numbering is not established, and when a cell's index would reach the numbers
+// of the next cell.
+func contentRuleSeq(cell int64, index int) int64 {
+	seq := int64(index) + 1
+	if cell == 0 {
+		return seq
+	}
+	if cell < 0 || seq > contentCellRuleStep {
+		return 0
+	}
+	return contentCellRuleBase + contentCellRuleStep*(cell-1) + seq
+}
+
+// enrichDecodedContentRules names the current rule of every run that has one.
+//
+// CONTENT keeps the OI a rule had when the text was saved. The component's own
+// rule list holds one row for each of those places, and its RULE_OI is the rule
+// the text uses today. The list is the one MANYRULE_OI names, and a describe
+// command has already read both for its components, so this reads the cache.
+func (s Store) enrichDecodedContentRules(ctx context.Context, oi, version, ownerTN int64, payloads []OwnedContentPayloadDecode) error {
+	ruled := false
+	for index := range payloads {
+		eachDecodedContentText(&payloads[index].ContentPayloadDecodeResult, func(runs []DecodedContentTextRun, _ int64) {
+			ruled = ruled || slices.ContainsFunc(runs, func(run DecodedContentTextRun) bool { return run.RuleIndex != nil })
+		})
+	}
+	if !ruled {
+		return nil
+	}
+	refs, err := s.componentRefsForOwnerVersion(ctx, oi, version, strconv.FormatInt(ownerTN, 10))
+	if err != nil {
+		return err
+	}
+	if _, err := s.componentContentRuleFindings(ctx, refs); err != nil {
+		return err
+	}
+	type place struct{ language, seq int64 }
+	lists := make(map[place]int64, len(refs))
+	for _, ref := range refs {
+		lists[place{parseInt(ref.LanguageOI), ref.Seq}] = parseInt(ref.ManyRuleOI)
+	}
+	for index := range payloads {
+		payload := &payloads[index]
+		current := map[int64]int64{}
+		for _, row := range s.cache.componentContentRules[oi][lists[place{payload.LanguageOI, payload.Seq}]] {
+			current[row.RelationSeq] = row.OI
+		}
+		eachDecodedContentText(&payload.ContentPayloadDecodeResult, func(runs []DecodedContentTextRun, cell int64) {
+			for run := range runs {
+				if rule := runs[run].RuleIndex; rule != nil {
+					runs[run].CurrentRuleOI = current[contentRuleSeq(cell, *rule)]
+				}
+			}
+		})
+	}
+	return nil
 }
 
 // libraryComponentContentDecode selects only component families whose payload

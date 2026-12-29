@@ -661,7 +661,7 @@ func designStateTextBox(sourceBlocks []ParagraphBlock, sourceRuns []TextRun,
 			Numbering: designStateNumbering(block.Numbering), Unit: block.Unit,
 		})
 	}
-	for _, run := range sourceRuns {
+	for _, run := range wordingRuns(sourceRuns) {
 		box.Runs = append(box.Runs, designStateRun(run, fonts))
 	}
 	return box, true
@@ -817,7 +817,7 @@ func designStateDataFile(info *FileInfo) *designstate.DataFile {
 	}
 	for _, mapping := range info.Mappings {
 		projected := designstate.DataFileMapping{
-			Path:   mapping.Path,
+			Path: mapping.Path, Attribute: mapping.Attribute,
 			Layout: countPtr(mapping.Layout), Begin: countPtr(mapping.Begin), Length: countPtr(mapping.Length),
 		}
 		if mapping.Variable != nil || mapping.VariableOI != nil {

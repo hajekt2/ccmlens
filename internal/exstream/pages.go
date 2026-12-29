@@ -209,8 +209,16 @@ func (s Store) pageDetails(ctx context.Context, object ObjectRef, row map[string
 // other page component payloads remain represented by Components' byte-count
 // boundary. Types 38, 39, and 40 are the live controls sharing one envelope.
 func (s Store) pageContentDecode(ctx context.Context, oi, version int64) (*ContentPayloadOwnerDecode, error) {
-	return s.componentContentDecode(ctx, oi, version, 21, []int64{2, 5, 6, 8, 13, 14, 19, 37, 38, 39, 40, 43}, componentContentContextPage)
+	return s.componentContentDecode(ctx, oi, version, 21, pageComponentTypes, componentContentContextPage)
 }
+
+// pageTemplateContentDecode reads the components of a page template. They are
+// stored like those of a page, under the template's own table number.
+func (s Store) pageTemplateContentDecode(ctx context.Context, oi, version int64) (*ContentPayloadOwnerDecode, error) {
+	return s.componentContentDecode(ctx, oi, version, 175, pageComponentTypes, componentContentContextPage)
+}
+
+var pageComponentTypes = []int64{2, 5, 6, 8, 13, 14, 19, 37, 38, 39, 40, 43}
 
 func (s Store) pageComponentMetadataValues(ctx context.Context, oi, version int64) ([]MetadataValueUse, error) {
 	exists, err := s.tableExists(ctx, "MESSAGE_X_COMPMETA")

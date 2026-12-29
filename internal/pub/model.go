@@ -45,8 +45,12 @@ const (
 // edge as the record declares it: a name is what a reader recognizes, and an OI
 // is what pairs this variable with the same variable read from the design
 // repository.
+//
+// Attribute is the XML attribute of the element at Path that the variable reads,
+// and absent for a mapping that reads the text of the element.
 type FileMapping struct {
 	Path       string  `json:"path"`
+	Attribute  string  `json:"attribute,omitempty"`
 	Variable   *string `json:"variable,omitempty"`
 	VariableOI *uint32 `json:"variable_oi,omitempty"`
 	Layout     *uint32 `json:"layout,omitempty"`

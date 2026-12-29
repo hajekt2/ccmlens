@@ -894,7 +894,8 @@ func (s Store) PageTemplateDescription(ctx context.Context, name, mode string) (
 		return result, err
 	}
 	result.Details.References = append(result.Details.References, refs...)
-	return result, nil
+	result.Details.DecodedContent, err = s.pageTemplateContentDecode(ctx, result.Object.OI, result.Object.Version)
+	return result, err
 }
 
 func (s Store) TemplateDescription(ctx context.Context, name, mode string) (ObjectDescription, error) {

@@ -34,8 +34,12 @@ func (p *designStateProjection) addDataFile(object *designStateObject,
 	object.dataFileRead = true
 	object.object.DataFile = p.designStateDataFile(stored)
 	for _, unavailable := range stored.Unavailable {
+		state := designstate.NotDecoded
+		if unavailable.Partial {
+			state = designstate.Partial
+		}
 		object.dataFileUnavailable = append(object.dataFileUnavailable, designstate.FieldAvailability{
-			Path: unavailable.Path, State: designstate.NotDecoded, Reason: unavailable.Reason,
+			Path: unavailable.Path, State: state, Reason: unavailable.Reason,
 		})
 	}
 }
@@ -53,7 +57,7 @@ func (p *designStateProjection) designStateDataFile(stored DataFileSettings) *de
 	}
 	for _, mapping := range stored.Mappings {
 		projected := designstate.DataFileMapping{
-			Path: mapping.Path, Layout: mapping.Layout, Begin: mapping.Begin, Length: mapping.Length,
+			Path: mapping.Path, Attribute: mapping.Attribute, Layout: mapping.Layout, Begin: mapping.Begin, Length: mapping.Length,
 		}
 		if mapping.VariableOI != 0 {
 			projected.Variable = refPointer(p.reference(designstate.ObjectTypeVariable,

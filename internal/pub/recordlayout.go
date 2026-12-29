@@ -32,6 +32,7 @@ import (
 //	u32 variable_local_id     // +12
 //	u32 column_start          // +16, zero on a delimited file
 //	u32 column_width          // +20, zero on a delimited file
+//	i32 part                  // +24, the part of an XML element, see datamap.go
 //	... Block(0x69)..Block(0x70) ...
 //	u32 0x42F00757
 //
@@ -58,6 +59,7 @@ const (
 	fieldVariableOffset = 12
 	fieldColumnOffset   = 16
 	fieldColumnWidth    = 20
+	fieldElementPart    = 24
 	// maxRecordLayouts and maxLayoutFields bound declared counts so a misread word
 	// cannot drive a long walk.
 	maxRecordLayouts = 1 << 12
@@ -79,6 +81,9 @@ type layoutField struct {
 	// file separates its fields by a delimiter and stores zero for both.
 	begin uint32
 	width uint32
+	// part is the part of an XML element the field reads: a zero-based attribute
+	// position, or designstate.ElementTextPart for its text.
+	part int32
 }
 
 // path renders the field by its position in the file's complete declared field
@@ -91,13 +96,14 @@ func (field layoutField) path() string { return strconv.Itoa(field.ordinal) }
 // readLayoutField reads one Field record and returns the offset just past its
 // terminator.
 func readLayoutField(data []byte, offset, limit int) (layoutField, int, bool) {
-	if offset+fieldColumnWidth+4 > limit || u32(data, offset) != fieldLayoutVersion {
+	if offset+fieldElementPart+4 > limit || u32(data, offset) != fieldLayoutVersion {
 		return layoutField{}, 0, false
 	}
 	field := layoutField{
 		variableLocalID: u32(data, offset+fieldVariableOffset),
 		begin:           u32(data, offset+fieldColumnOffset),
 		width:           u32(data, offset+fieldColumnWidth),
+		part:            int32(u32(data, offset+fieldElementPart)),
 	}
 	end, ok := afterTerminator(data, offset+4, limit)
 	if !ok {
