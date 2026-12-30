@@ -491,7 +491,7 @@ type DecodedContentTextRun struct {
 	// vocabulary the FONT row's text_decoration already uses. Empty when the
 	// style carries neither flag.
 	Decoration string `json:"decoration,omitempty"`
-	// RunDetails holds the script position, rule, link, tabs, line breaks and
+	// RunDetails holds the script position, rule, link, tabs, breaks and
 	// format of the run. Its line breaks are the controls column_breaks lists.
 	designstate.RunDetails
 	// CurrentRuleOI is the rule the repository names today for the stored

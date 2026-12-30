@@ -283,8 +283,8 @@ In `detailed` mode:
   decode, `named-color` carries no value. The palette is reported on the
   package's one `Named Colors` object as `named_colors`.
   A run can also carry `script`, `usage_rule_index` and `usage_rule_oi`,
-  `link`, `line_breaks_before`, `line_breaks_after`, `tabs_before`,
-  `tabs_after`, and the `format` of one variable use. A part of a paragraph
+  `link`, `line_breaks_before`, `line_breaks_after`, `page_breaks_before`,
+  `page_breaks_after`, `tabs_before`, `tabs_after`, and the `format` of one variable use. A part of a paragraph
   with its own rule is shown only when that rule holds, so quote the rule
   beside the wording. A run with `repeats_wording` belongs to a box that
   repeats an earlier one with other details: skip it when you read or count the

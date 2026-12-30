@@ -722,12 +722,15 @@ same attributable wording as `text_content` broken into styled runs:
   the run before it in the same block. Two in a row are a blank line
 - `line_breaks_after`: the number of forced line breaks between the last run of
   a block and the end of the block
-- `tabs_before`: the tabs between the run and the run or line break before it,
+- `page_breaks_before` and `page_breaks_after`: the number of page breaks in the
+  same places. In a table cell, Exstream prints the text behind one in a new
+  line. How it prints elsewhere was not observed
+- `tabs_before`: the tabs between the run and the run or break before it,
   with their `count`, the `width` from the first of them on the run's line to
   the run, and its `unit`. The width is the one the stored layout has, and is
   absent for a run without a stored position
 - `tabs_after`: the `count` of the tabs after the run that no run follows,
-  because a line break or the end of the block does
+  because a line or page break or the end of the block does
 - `format`: the format set on this one use of a variable, which replaces the
   format of the variable: `format_type_code`, `format_type`, `format_string`
   for a custom format, and `digits`
@@ -780,9 +783,9 @@ runs of that text then keep their wording, font and colour, and each carries
 the status and no other detail, because a run without its rule or its link
 would read as one that has none.
 
-A block without runs has no run to carry its line breaks and tabs. Its entry in
-`text_blocks` or `composed_text_blocks` then carries them as `line_breaks` and
-`tabs`.
+A block without runs has no run to carry its breaks and tabs. Its entry in
+`text_blocks` or `composed_text_blocks` then carries them as `line_breaks`,
+`page_breaks` and `tabs`.
 
 All strings are encoded by Go's standard JSON encoder. Quotes, backslashes, line
 endings, control characters, and Unicode separators are escaped as required and

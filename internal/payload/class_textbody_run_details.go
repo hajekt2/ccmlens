@@ -32,7 +32,10 @@ type TextRunDetails struct {
 	// LineBreaks counts the forced line breaks between the run and the run
 	// before it in the same block.
 	LineBreaks int
-	// Tabs counts the tabs between the run and the run or line break before it
+	// PageBreaks counts the page breaks between the run and the run before it in
+	// the same block.
+	PageBreaks int
+	// Tabs counts the tabs between the run and the run or break before it
 	// in the same block. TabWidth is the distance in design units from the first
 	// of them on the run's own line to the run. HasTabWidth is false when the run
 	// has no stored position to measure to.
@@ -43,8 +46,10 @@ type TextRunDetails struct {
 	// block and the end of that block. It is zero for every other run, whose
 	// breaks are counted at the run that follows.
 	LineBreaksAfter int
+	// PageBreaksAfter counts the page breaks there.
+	PageBreaksAfter int
 	// TabsAfter counts the tabs after the run that no run follows on the line:
-	// they stand before a line break or at the end of the block.
+	// they stand before a line or page break or at the end of the block.
 	TabsAfter int
 	// Format is the format set on this one use of a variable, or nil when the
 	// use follows the format of its variable.
@@ -80,7 +85,7 @@ func (t *TextRecord) RunDetails(body TextBody) ([]TextRunDetails, string) {
 			}
 		}
 		detail := TextRunDetails{RuleIndex: state.rule, Link: state.link, Script: state.script,
-			LineBreaks: state.breaks, Tabs: state.tabs}
+			LineBreaks: state.breaks, PageBreaks: state.pages, Tabs: state.tabs}
 		if state.rule >= 0 {
 			detail.Rule = t.Accessibility.Referenced[state.rule]
 		}
@@ -96,7 +101,7 @@ func (t *TextRecord) RunDetails(body TextBody) ([]TextRunDetails, string) {
 			use++
 		}
 		details[i] = detail
-		state.breaks, state.tabs = 0, 0
+		state.breaks, state.pages, state.tabs = 0, 0, 0
 		state.last = &details[i]
 		previousEnd = run.End
 	}
@@ -109,12 +114,12 @@ func (t *TextRecord) RunDetails(body TextBody) ([]TextRunDetails, string) {
 	return details, ""
 }
 
-// TextGap is the line breaks and tabs of a block that has no run to carry them.
+// TextGap is the breaks and tabs of a block that has no run to carry them.
 type TextGap struct {
-	LineBreaks, Tabs int
+	LineBreaks, PageBreaks, Tabs int
 }
 
-// EmptyBlockGaps returns the line breaks and tabs of the blocks without runs, by
+// EmptyBlockGaps returns the breaks and tabs of the blocks without runs, by
 // their position in Blocks. A block that has none is left out.
 func (b TextBody) EmptyBlockGaps() map[int]TextGap {
 	gaps := map[int]TextGap{}
@@ -131,6 +136,8 @@ func (b TextBody) EmptyBlockGaps() map[int]TextGap {
 		switch control.Marker {
 		case textControlColumnBreak:
 			gap.LineBreaks++
+		case textControlPageBreak:
+			gap.PageBreaks++
 		case textControlTab:
 			gap.Tabs++
 		default:
@@ -148,6 +155,7 @@ type textRunState struct {
 	link     *TextLink
 	script   string
 	breaks   int
+	pages    int
 	tabs     int
 	tabStart int32
 	// last is the run before the gap, or nil when the block has none yet.
@@ -186,11 +194,15 @@ func (s *textRunState) gap(control TextBodyControl) {
 	switch control.Marker {
 	case TextControlBlock:
 		s.endBlock()
-	case textControlColumnBreak:
-		if s.last != nil && s.breaks == 0 {
+	case textControlColumnBreak, textControlPageBreak:
+		if s.last != nil && s.breaks == 0 && s.pages == 0 {
 			s.last.TabsAfter += s.tabs
 		}
-		s.breaks++
+		if control.Marker == textControlPageBreak {
+			s.pages++
+		} else {
+			s.breaks++
+		}
 		s.tabs = 0
 	case textControlTab:
 		// The argument is the position the tab starts at. It falls back when the
@@ -205,10 +217,10 @@ func (s *textRunState) gap(control TextBodyControl) {
 // endBlock gives the gap no run follows to the run before it.
 func (s *textRunState) endBlock() {
 	if s.last != nil {
-		s.last.LineBreaksAfter = s.breaks
+		s.last.LineBreaksAfter, s.last.PageBreaksAfter = s.breaks, s.pages
 		s.last.TabsAfter += s.tabs
 	}
-	s.breaks, s.tabs, s.last = 0, 0, nil
+	s.breaks, s.pages, s.tabs, s.last = 0, 0, 0, nil
 }
 
 // tabWidth measures from a tab to the first character of a run.

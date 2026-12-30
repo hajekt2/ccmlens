@@ -4958,6 +4958,9 @@
         "line_breaks": {
           "type": "integer"
         },
+        "page_breaks": {
+          "type": "integer"
+        },
         "tabs": {
           "$ref": "#/$defs/designstate.RunTabs"
         },
@@ -5322,6 +5325,12 @@
         },
         "link": {
           "$ref": "#/$defs/designstate.RunLink"
+        },
+        "page_breaks_after": {
+          "type": "integer"
+        },
+        "page_breaks_before": {
+          "type": "integer"
         },
         "script": {
           "type": "string"

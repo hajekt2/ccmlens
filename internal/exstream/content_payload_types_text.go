@@ -114,7 +114,7 @@ type DecodedContentTextBlock struct {
 	LastRunIndex    int                            `json:"last_run_index"`
 	ComponentRuleOI int64                          `json:"usage_rule_oi,omitempty"`
 	Layout          *DecodedContentTextBlockLayout `json:"layout,omitempty"`
-	// EmptyBlockDetails holds the line breaks and tabs of a block without runs.
+	// EmptyBlockDetails holds the breaks and tabs of a block without runs.
 	// Those of any other block are on its runs.
 	designstate.EmptyBlockDetails
 }

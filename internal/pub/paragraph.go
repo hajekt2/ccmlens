@@ -37,7 +37,7 @@ import (
 // text record's palettes, which neither report exposes, so a bare index would
 // invite a lookup that is not there.
 //
-// The line breaks and tabs of a block without runs stand beside it, because no
+// The breaks and tabs of a block without runs stand beside it, because no
 // run carries them. They are not part of the design state. Boxes whose blocks
 // have one formatting are collapsed by that formatting, and the first is kept.
 type ParagraphBlock struct {
@@ -83,7 +83,7 @@ type TextRun struct {
 	// "underline", "line-through", or both words joined by a space. Empty when
 	// the style carries neither flag.
 	Decoration string `json:"decoration,omitempty"`
-	// RunDetails holds the script position, rule, link, tabs, line breaks and
+	// RunDetails holds the script position, rule, link, tabs, breaks and
 	// format of the run.
 	designstate.RunDetails
 	// RepeatsWording marks a run of a text box that repeats the wording and style

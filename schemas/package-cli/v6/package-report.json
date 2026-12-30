@@ -467,6 +467,9 @@
         "numbering": {
           "$ref": "#/$defs/designstate.ParagraphNumbering"
         },
+        "page_breaks": {
+          "type": "integer"
+        },
         "space_after": {
           "type": "integer"
         },
@@ -694,6 +697,12 @@
         },
         "link": {
           "$ref": "#/$defs/designstate.RunLink"
+        },
+        "page_breaks_after": {
+          "type": "integer"
+        },
+        "page_breaks_before": {
+          "type": "integer"
         },
         "repeats_wording": {
           "type": "boolean"

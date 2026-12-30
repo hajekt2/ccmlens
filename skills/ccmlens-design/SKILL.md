@@ -167,8 +167,10 @@ say.
 - Text runs in `details.decoded_content` (`page.decoded_content` for a page)
   carry more than wording: `usage_rule_index` marks a part of a paragraph with
   its own rule, and `link`, `script`, `tabs_before`, `tabs_after`,
-  `line_breaks_before`, `line_breaks_after` and `format` give its link, raised
-  or lowered text, tabs, forced line breaks and the format of one variable use.
+  `line_breaks_before`, `line_breaks_after`, `page_breaks_before`,
+  `page_breaks_after` and `format` give its link, raised or lowered text, tabs,
+  forced breaks and the format of one variable use. The text may have
+  no blank at a break, so separate the runs there when you join them.
   Look up the rule in `current_usage_rule_oi`: `usage_rule_oi` is the number
   stored in the text and can be an old one. A run with `details_status`
   `unknown` has details that could not be read, so do not report it as having

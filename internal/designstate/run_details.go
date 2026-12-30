@@ -29,14 +29,21 @@ type RunDetails struct {
 	// LineBreaksBefore counts the forced line breaks between the run and the run
 	// before it in the same block. Two in a row are a blank line, and count as two.
 	LineBreaksBefore int `json:"line_breaks_before,omitempty"`
-	// TabsBefore is the tabs between the run and the run or line break before it
-	// in the same block.
+	// PageBreaksBefore counts the page breaks there. In a table cell, Exstream
+	// prints the text behind one in a new line. How it prints elsewhere was not
+	// observed.
+	PageBreaksBefore int `json:"page_breaks_before,omitempty"`
+	// TabsBefore is the tabs between the run and the run or break before it in the
+	// same block.
 	TabsBefore *RunTabs `json:"tabs_before,omitempty"`
 	// LineBreaksAfter counts the forced line breaks between the last run of a
 	// block and the end of the block. Other breaks are counted at the run after them.
 	LineBreaksAfter int `json:"line_breaks_after,omitempty"`
+	// PageBreaksAfter counts the page breaks between the last run of a block and
+	// the end of the block.
+	PageBreaksAfter int `json:"page_breaks_after,omitempty"`
 	// TabsAfter is the tabs after the run that no run follows on the line. They
-	// stand before a line break or at the end of the block, and have no width.
+	// stand before a break or at the end of the block, and have no width.
 	TabsAfter *RunTabs `json:"tabs_after,omitempty"`
 	// Format is the format set on this one use of a variable. It replaces the
 	// format of the variable itself, and is absent when the use has none.
@@ -53,16 +60,17 @@ type RunLink struct {
 	HyperlinkAnchorOI   int64  `json:"hyperlink_anchor_oi,omitempty"`
 }
 
-// EmptyBlockDetails is the line breaks and tabs of a block that has no run to
+// EmptyBlockDetails is the breaks and tabs of a block that has no run to
 // carry them.
 type EmptyBlockDetails struct {
 	LineBreaks int      `json:"line_breaks,omitempty"`
+	PageBreaks int      `json:"page_breaks,omitempty"`
 	Tabs       *RunTabs `json:"tabs,omitempty"`
 }
 
 // ProjectEmptyBlock names the stored gap of a block without runs.
 func ProjectEmptyBlock(gap payload.TextGap) EmptyBlockDetails {
-	return EmptyBlockDetails{LineBreaks: gap.LineBreaks, Tabs: runTabs(gap.Tabs)}
+	return EmptyBlockDetails{LineBreaks: gap.LineBreaks, PageBreaks: gap.PageBreaks, Tabs: runTabs(gap.Tabs)}
 }
 
 func runTabs(count int) *RunTabs {
@@ -117,8 +125,8 @@ func textRunDetails(text payload.TextRecord, body payload.TextBody) []RunDetails
 // projectRunDetails names the stored details of one run. A text without a layout
 // scale reports its tabs without a width.
 func projectRunDetails(detail payload.TextRunDetails, scale payload.LayoutScaler, hasScale bool) (RunDetails, string) {
-	out := RunDetails{Script: detail.Script, LineBreaksBefore: detail.LineBreaks,
-		TabsBefore: runTabs(detail.Tabs), LineBreaksAfter: detail.LineBreaksAfter, TabsAfter: runTabs(detail.TabsAfter)}
+	out := RunDetails{Script: detail.Script, LineBreaksBefore: detail.LineBreaks, PageBreaksBefore: detail.PageBreaks,
+		TabsBefore: runTabs(detail.Tabs), LineBreaksAfter: detail.LineBreaksAfter, PageBreaksAfter: detail.PageBreaksAfter, TabsAfter: runTabs(detail.TabsAfter)}
 	if detail.RuleIndex >= 0 {
 		index, oi := detail.RuleIndex, int64(detail.Rule)
 		out.RuleIndex, out.RuleOI = &index, &oi
